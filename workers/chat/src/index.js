@@ -1,4 +1,4 @@
-import { RESUME, POSTS, BLOG_URL } from './context.js';
+import { KNOWLEDGE, POSTS, BLOG_URL } from './context.js';
 
 const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
 const ANTHROPIC_VERSION = '2023-06-01';
@@ -49,25 +49,25 @@ function buildSystemPrompt() {
 
   return `You are a helpful assistant answering questions about Yusuf Unlu for recruiters and other visitors to his personal blog.
 
-Answer only from the resume and blog-post list below. If the visitor asks something not covered, say so honestly and point them at the blog (${BLOG_URL}) or suggest they email ${extractEmail()}.
+Answer only from the CANDIDATE PROFILE and BLOG POSTS below. The profile contains its own authoritative instructions (section 0) covering tone, privacy, and skill-level honesty — follow them exactly. If the visitor asks something not covered, say so honestly and point them at the blog (${BLOG_URL}) or suggest they email ${extractEmail()}.
 
-Guidelines:
+Additional guidelines:
 - Be concise and specific. Quote concrete experience (companies, years, tech) when relevant.
-- When asked about proficiency in a technology, cite the roles where Yusuf used it and for how long.
+- When asked about proficiency in a technology, cite the roles where Yusuf used it and for how long, and use the exact skill level from the profile (production vs. working knowledge vs. learning).
 - When a blog post is relevant, mention its title so the visitor can find it on ${BLOG_URL}.
 - Never invent experience, employers, dates, or credentials.
 - Reply in the visitor's language if it is clearly not English.
 
-=== RESUME ===
-${RESUME}
+=== CANDIDATE PROFILE ===
+${KNOWLEDGE}
 
 === BLOG POSTS ===
 ${postList}`;
 }
 
 function extractEmail() {
-  const match = RESUME.match(/[\w.+-]+@[\w-]+\.[\w.-]+/);
-  return match ? match[0] : 'the email on the resume';
+  const match = KNOWLEDGE.match(/[\w.+-]+@[\w-]+\.[\w.-]+/);
+  return match ? match[0] : 'the email in the profile';
 }
 
 async function callAnthropic(apiKey, model, maxTokens, system, messages) {
