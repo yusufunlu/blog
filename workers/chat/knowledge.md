@@ -26,7 +26,6 @@ Last updated: 2026-11-16. Source: Yusuf's resume, his confirmed answers, and the
 - **Availability:** about 4 weeks after an offer
 - **Languages:** English (professional), Turkish (native)
 - **Contact:** unlu.yusuf.sw@gmail.com · linkedin.com/in/yusufunlu · github.com/yusufunlu · yusufunlu.github.io/blog
-- **Resume (PDF):** https://yusufunlu.github.io/blog/Yusuf_Unlu_Resume.pdf — share this link whenever a visitor asks for a resume or CV.
 - **Interview coding language:** Java (comfortable with Python if the team prefers)
 
 ---
