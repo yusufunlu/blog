@@ -1,34 +1,35 @@
 ---
 title: Linux Subsystem in Windows
 date: '2020-08-27'
-spoiler: Kurduğum uygulamalar ve Windows Mount
+spoiler: Apps I installed and the Windows mount
 ---
 
 
-Wsl yani Windows Subsystem for Linux başladığı yeri görmek için pwd komutu ile yazdırdım. 
-![Başlama noktası](./First_command.PNG)
-Yukarıda göründüğü gibi benim user'ımın bulunduğu path'dir bu. Az sonra bu noktayı değiştireceğiz. 
-2 directory kadar yukarı çıkıp oradan neler olduğunu baktığımızda birçok klasör içinde bir de 'mnt' diye bir klasör olduğunu görüyoruz. 
-'ls' komutu ile mnt içindekilere bakdığımızda c klasörü bu bizim Windows'umuzun bulunduğu klasör.
+To see where WSL (Windows Subsystem for Linux) starts, I ran `pwd`.
+![Starting point](./First_command.PNG)
+As you can see above, this is the path of my user's home directory. We'll change this shortly.
+
+Going two directories up and looking around, among many folders there's one called `mnt`. Running `ls` inside it, the `c` folder is where Windows lives.
 ![Root Path](./WSL_mnt_ls.PNG)
 
-Çoğu Linux dağıtımında mesela benimki Ubuntu komut satırında tanımlı uygulamalar, enviroment variables ve bazı sistem ayarları '~/.bashrc' dosyasında tutulur.  Hatta Mac'de de burada. Buradaki **~** ismi tilda diye geçer Türkçe klavyelerde ALT GR ve ü harfi ile yapılır. Bu **~** adresi aslında benim user'ımın adresidir yani  **/home/yusufu**
+On most Linux distributions — mine is Ubuntu — commands, environment variables, and some system settings for the shell live in `~/.bashrc`. Same on macOS. The `~` here is called *tilde*; on a Turkish keyboard it's `AltGr` + `ü`. The `~` is the path to my user's home, i.e. `/home/yusufu`.
 
-**~/.bashrc** dosyasını düzenleyip komut satırı başladığı an artık **/home/yusufu** klasöründen başlama da **/mnt/c/Users/yusufu/Projects** adresinden başla.
+I want to edit `~/.bashrc` so that when the shell starts, instead of starting in `/home/yusufu` it starts in `/mnt/c/Users/yusufu/Projects`.
 
-Bunun için çoğu Linux'da hazır gelen komut satırı için text editörü olan nano ile **~/.bashrc** düzenleyeceğim.
+For that I'll use `nano`, the terminal text editor that ships with most Linux distros.
 
-**nano ~/.bashrc** ile açıp dosya sonuna **/mnt/c/Users/yusufu/Projects** yazdım.
-![Root Path](./bashrc_edit.PNG)
+I opened it with `nano ~/.bashrc` and appended `/mnt/c/Users/yusufu/Projects` at the end.
+![Edit bashrc](./bashrc_edit.PNG)
 
-Yaptığım değişiklik hemen komut satırına yansıması için **source ~/.bashrc** yazdım ve komut satırı yeniden yüklenip istediğim adreste başladı.
+To apply the change immediately I ran `source ~/.bashrc`; the shell reloaded and started at the path I wanted.
 
-![Root Path](./source_bashrc.PNG)
+![Source bashrc](./source_bashrc.PNG)
 
-**Uyarı**: Linux tarafında bir uygulama yüklersem bunu yukarıdaki adrese yüklemez sadece Linux komut satırından Windows dosyaları ile çalışmak için yaptım. Çünkü WSL'de arayüz yok Windows'daki code editörleri kullanarak kod yazıp bunları Linux ile çalıştırmak istiyorum.
+**Note:** this does not install Linux-side applications into that Windows path. I only did it so I could work on Windows files from the Linux shell. WSL has no GUI — I want to write code in Windows editors and run it from Linux.
 
-İlk yüklendiğinde hangi paketler ile gelmiş bunu daha sonra ile karşılaştırmak için yüklü paketlerin listesini bir dosyaya aşağığdaki gibi kaydediyorum.
+To compare installed packages later, I save the current list right after a fresh install:
 
-**apt list --installed >history$(date +"%b-%d-%Y-%H-%M-%S").txt**
-**grep install /var/log/dpkg.log > dpkg-$(date +"%b-%d-%Y-%H-%M-%S").log**
-
+```
+apt list --installed > history$(date +"%b-%d-%Y-%H-%M-%S").txt
+grep install /var/log/dpkg.log > dpkg-$(date +"%b-%d-%Y-%H-%M-%S").log
+```

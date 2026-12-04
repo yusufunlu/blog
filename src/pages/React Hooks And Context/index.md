@@ -1,22 +1,22 @@
 ---
 title: React Hooks And Context
 date: '2021-05-06'
-spoiler: Over the Redux and React Hooks
+spoiler: Over Redux and React Hooks
 cta: 'react'
 ---
 
-React hook kullanmanız için React dependancy en az 16.8 olmalıdır.
-Kendi hook'larımızı yazabileceğimiz gibi React bize hazır hook'lar da sunar. **useState**, **useEffect**
+To use React hooks your React dependency must be at least 16.8.
+You can write your own hooks, and React also ships built-in ones: **useState**, **useEffect**, and more.
 
-* Hooks döngüler ve if gibi koşullardan çağrılmamalı
-* Hooks sadece function react component'lerden veya kendi yazdığımız hook'lardan çağrılmalı. Düz javascript kodlarından çağrılmamalı
+* Hooks must not be called from loops or conditionals like `if`.
+* Hooks must only be called from React function components or from your own custom hooks. They must not be called from plain JavaScript.
 
 ## useState
 ````
 import React, { useState } from 'react';
 
 function Example() {
-  // "count" diyeceğimiz yeni bir state değişkeni tanımlayın
+  // Declare a new state variable, which we'll call "count"
   const [count, setCount] = useState(0);
 
   return (
@@ -31,12 +31,12 @@ function Example() {
 
 ````
 
-* **useState** bir hook'tur ve geriye bir çift döner. İlki oluşturulan state alanınının değeridir, ikincisi de bu state'i set etmek için gereken fonksiyondur. 
-* Hook'lardan önce function component'ler state'e sahip olamıyordu ama artık olabiliyor
-* Artık react hook'ları kullanıyorsak react class component kullanmak zorunda değiliz.
-* Artık function component ile her işi yapabildiğimize göre **this** de kullanamayız ve gerek de yoktur.
+* **useState** is a hook and returns a pair. The first value is the current state, the second is the function that sets it.
+* Before hooks, function components could not have state; now they can.
+* If we are using React hooks, we no longer need to use React class components.
+* And since we can do everything with function components, we neither can nor need to use `this`.
 
-Hook kullanmadan, class component ile yukarıdaki kodu şöyle yazabilirdik.
+Without hooks, in a class component, the code above would look like this:
 ````
 class Example extends React.Component {
   constructor(props) {
@@ -59,14 +59,14 @@ class Example extends React.Component {
 }
 ````
 
-* this.state.count => count 
-* this.setState({ count: this.state.count + 1 }) => setCount(count + 1)
+* `this.state.count` => `count`
+* `this.setState({ count: this.state.count + 1 })` => `setCount(count + 1)`
 
 
 
 ## useEffect
 
-Mutasyonlar, abonelikler, zamanlayıcılar, loglama, ve diğer yan etkisi olan işlemler bir fonksiyon bileşenin render aşamasında bulunmazlar.
+Mutations, subscriptions, timers, logging, and other side effects do not belong in the render phase of a function component.
 
 ````
 import React, { useState, useEffect } from 'react';
@@ -74,9 +74,9 @@ import React, { useState, useEffect } from 'react';
 function Example() {
   const [count, setCount] = useState(0);
 
-  // componentDidMount ve componentDidUpdate kullanımına benzer bir kullanım sunar:
+  // Similar to componentDidMount and componentDidUpdate:
   useEffect(() => {
-    // tarayıcının başlık bölümünü değiştirmemizi sağlar
+    // Lets us change the document title from here
     document.title = `You clicked ${count} times`;
   });
 
@@ -92,9 +92,9 @@ function Example() {
 
 ````
 
-* useEffect component her render tamamlandıktan sonra çalışır. 
-* amacı render tamamlandıktan sonra yen etkileri uygulamaktır
-* useEffect geriye bir function döndürürse o da component DOM'dan unmount olduğunda ve bir sonraki useEffect hesaplamadan önce çalıştırır
+* `useEffect` runs after every completed render.
+* Its purpose is to apply side effects after render.
+* If `useEffect` returns a function, React runs that function when the component unmounts from the DOM, and also before the next `useEffect` runs.
 
 ````
 function FriendStatusWithCounter(props) {
@@ -128,7 +128,7 @@ function FriendStatusWithCounter(props) {
 
 ````
 
-* useEffect return unmount sırasında çalıştığını gösterene akış aşağıdadır.
+* The sequence showing when the `useEffect` return runs on unmount is below.
 ````
 // Mount with { friend: { id: 100 } } props
 ChatAPI.subscribeToFriendStatus(100, handleStatusChange);     // Run first effect
@@ -138,7 +138,7 @@ ChatAPI.unsubscribeFromFriendStatus(100, handleStatusChange); // Clean up previo
 ChatAPI.subscribeToFriendStatus(200, handleStatusChange);     // Run next effect
 ````
 
-Her sefereinde component re render olmasını istemiyorsak 2. parametre veririz
+If we don't want the effect to run on every re-render, we pass a second parameter:
 
 ````
 useEffect(() => {
@@ -146,10 +146,10 @@ useEffect(() => {
 }, [count]); // Only re-run the effect if count changes
 ````
 
-* ``npm install eslint-plugin-react-hooks --save-dev`` ile hooklar yalnızca function component ve diğer hooklardan çağrıldığı denetlebilir
+* With ``npm install eslint-plugin-react-hooks --save-dev`` you can lint that hooks are only called from function components and other hooks.
 
-* useState yalnızca ilk renderda çalışır 
-* ağır hesaplar için lazy initial state aşağıdaki yapılabilir
+* `useState`'s initializer only runs on the first render.
+* For heavy computations, use lazy initial state:
 
 ````
 const [state, setState] = useState(() => {
@@ -159,7 +159,7 @@ const [state, setState] = useState(() => {
 ````
 
 ## useContext
-* iç içe componentlerden context verilerine erişimi sağlar
+* Lets nested components read values from a context.
 ````
 const themes = {
   light: {
@@ -200,13 +200,14 @@ function ThemedButton() {
 }
 ````
 ## useReducer
-* useState‘e bir alternatiftir
-* karmaşık bir state mantığı varsa useState'e göre avantajlıdır
-imzası aşağıdaki gibidir
-``const [state, dispatch] = useReducer(reducer, initialArg, init);``
-* callback göndermeye gerek yoktur bunun yerine dispatch methodu döner zaten
+* An alternative to `useState`.
+* Preferable to `useState` when the state logic is complex.
 
-Temel bir örnek aşağıdaki gibidir.
+The signature is:
+``const [state, dispatch] = useReducer(reducer, initialArg, init);``
+* No need to send a callback — it returns a `dispatch` method instead.
+
+A basic example:
 ````
 const initialState = {count: 0};
 
@@ -233,7 +234,7 @@ function Counter() {
 }
 ````
 
-* State başlangıç değerlerini hesaplamak ağırsa aşağıdaki gibi yapılabilir
+* If computing the initial state is expensive, you can do it like this:
 ````
 function init(initialCount) {
   return {count: initialCount};

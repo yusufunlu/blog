@@ -1,19 +1,21 @@
 ---
-title: Jhipster ile Spring best practice şablon proje
+title: JHipster — a Spring best-practice project template
 date: '2020-08-27'
-spoiler: Spring Cloud ve Microservice proje
+spoiler: Spring Cloud and microservice project
 ---
 
-## Jhipster Nedir ve neden kullanalım
-Jhipster basit birşey aslında. Sadece bize popüler Java , frontend ve database teknolojileri modern proje şablonu oluşturan bir araç.
-Mesela Spring projesi kendiniz Jhipster olmadan yapmak isterseniz bunun database bağlantılarını kod içinde, properties dosyasında veya yml dosyalarında veya çok daha sofistike olarak ayrı bir config serverda tutabilirsiniz. Burada en modern ve esnek yöntem Spring cloud üstünde tutmaktır. Faydası ise kodu görenler sizin development, test veya production ortamında database şifrelerinizi görmemiş olur. 
+## What is JHipster and why use it
+JHipster is actually a simple thing. It's a tool that generates a modern project template using popular Java, frontend, and database technologies.
 
-Gelelim Jhipster'a tekrar. Bu yapı medium veya farklı yerlerde anlatılıyor ancak çoğu bilgi birbiri ile uyumsuz makaleler arasında birinin kullandığını diğeri kullanmıyor veya fazladan birşey kullanıyor. Bu durumda okuyucu hangisi ayar veya araç zorunlu toparlamakta güçlük çekiyor. Yani ihtiyacımız olan eksiksiz ve fazlalıksız amacımıza uygun bir yapı kurmak. Gerisinde ise biz projemize göre business logic yani iş mantığı kodlayacağız yani asıl işimize odaklanacağız.
+For example, if you wanted to build a Spring project without JHipster, you could keep your database credentials inside the code, in a `.properties` file, in a `.yml` file, or — more sophisticated — on a separate config server. The most modern and flexible option here is to hold them in Spring Cloud. The benefit: people who see the code never see your dev, test, or production database passwords.
 
-İşte Jhipster bize eksiksiz ve fazlalıksız bir "best practice" bir yapı sunabiliyor. Bunu yaparken CLI (command line interface) yani komut satırında basit soru veya cevaplarla bize opsiyon sunuyor.
+Back to JHipster. The subject is covered on Medium and elsewhere, but the information is inconsistent — one article uses one setup, another uses something else or adds something extra. The reader is left guessing which settings or tools are actually required. What we need is a lean, complete template that fits our goal, so we can focus on business logic in our own code.
 
-Şimdi kurulumu öyle kendi resmi faydasındaki komutları tekrarlayarak yapmayacağım. Hangi yöntemi neden seçtik yazacağım:
-1. Jhipster online : internetten bir arayüzle projenizi oluşturup onu gitlab veya githuba atıyor. Ben bunu seçmezdim çünkü bu tarz arayüzler çok sık değiiyor. Geliştirme tecrübesi değil de arayüz tecrübesi veriyor ki bir değişiklik veya problem olması durumunda arayüzün el verdiği kadar yapabilirim. 
-2. En popüler yöntem: npm ile generator-jhipster yüklenir bu komut satırından çalıştırılır. Basitçe şöyle çalışıyor.  Npm nodejs paketlerini yöneten bir araç olduğunu biliyoruz. Bu paketler gelip bilgisayarın ana node_modules klasörü veya projenin node_modules klasörü altında tutuluyor. Burada ana node_modules klasöründe bazı node paketlerini 
-3. Yarn ile node paketi yükleme : üsttekinin aynısı sadece node paketlerini npm değil de yarn ile yüklüyor. Yarn ile Npm arasında birkaç fark var. Npm ile yüklerseniz node_modules klasörü çok büyüyebiliyor. Nasıl yapıyor ayrıntılı bilmiyorum ama bunu özellikle geliştirmiş facebook Yarn ekibi.  Son uyarım da npm ile yarn aynı anda kullanılmamalı bir proje için paketleri yarn ile yükledi iseniz daha sonra npm ile sakın yüklemeyin uyumsuzluk problemi olabilir.
-4. Son yöntem de docker container: yani JHipster generator içeren bir docker container çalıştırırsınız ve bu docker içine girdiğinizde bir JHipster generator  vardır. Bu sayede projeyi docker container içinde 
+That is what JHipster gives you — a "best-practice" scaffold that is neither over- nor underspecified. It does this with a CLI that asks simple questions and offers options.
+
+I won't repeat the install steps from the official docs. I'll just note which option I chose and why:
+
+1. **JHipster Online** — a web UI generates the project and pushes it to GitLab or GitHub. I wouldn't choose this, because UIs like this change frequently. It gives you UI experience, not development experience — and if something breaks you can only do what the UI allows.
+2. **The most popular option — npm:** install `generator-jhipster` with npm and run it from the command line. We know npm manages Node.js packages; they end up either in a global `node_modules` folder on the machine or in the project's own `node_modules`.
+3. **Yarn to install Node packages** — same as the npm path, but installing with Yarn instead. There are a few differences between Yarn and npm. Installing with npm can grow `node_modules` quite large. I don't know the implementation details of how Yarn improves on this, but Facebook's Yarn team specifically worked on it. One last warning — don't mix npm and Yarn for a single project. If you installed packages with Yarn, don't later run `npm install`; you'll hit compatibility issues.
+4. **Docker container** — run a Docker image that contains the JHipster generator, step inside the container, and use the generator from there. This way the project is generated inside a Docker container.
