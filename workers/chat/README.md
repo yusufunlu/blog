@@ -64,7 +64,7 @@ reach you.
 
 ## Updating the knowledge base
 
-- **Resume changed?** Edit `resume.txt` and re-run:
+- **Knowledge base changed?** Edit `knowledge.md` and re-run:
   ```
   npm run build-context
   npx wrangler deploy

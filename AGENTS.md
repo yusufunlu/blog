@@ -14,14 +14,14 @@ Cloudflare Worker (workers/chat/src/index.js)
    ▼
 Anthropic API (Claude Haiku)
 ```
-- **Grounding:** `workers/chat/scripts/build-context.js` reads `workers/chat/resume.txt` plus title/date/spoiler of every English post and generates `workers/chat/src/context.js` (system-prompt context). There is no RAG.
+- **Grounding:** `workers/chat/scripts/build-context.js` reads `workers/chat/knowledge.md` plus title/date/spoiler of every English post and generates `workers/chat/src/context.js` (system-prompt context). There is no RAG.
 - **Budget guards:** per-IP rate limit (15/min, in-memory), daily per-IP cap and daily site-wide cap (Workers KV `CHAT_COUNTERS`, values in `wrangler.toml`), and the Anthropic prepaid balance as the final ceiling (auto-reload must stay off).
 
 ## Layout
 - `src/pages/<Post Title>/index.md` (+ optional `index.tr.md` for Turkish): blog posts with frontmatter `title`, `date`, `spoiler`
 - `src/components/`: React components (`ChatWidget.js`, `Layout.js`, `Bio.js`, ...)
 - `gatsby-browser.js` / `gatsby-ssr.js`: `wrapRootElement` mounts the chat widget so it persists across navigation
-- `workers/chat/`: Cloudflare Worker (`wrangler.toml`, `src/index.js`, `src/context.js`, `scripts/build-context.js`, `resume.txt`)
+- `workers/chat/`: Cloudflare Worker (`wrangler.toml`, `src/index.js`, `src/context.js`, `scripts/build-context.js`, `knowledge.md`)
 
 ## Commands
 ```bash
@@ -37,8 +37,8 @@ cd workers/chat && npx wrangler deploy        # ⚠️ public
 ## Rules
 1. **Deploys are public.** `npm run deploy` and `wrangler deploy` need Yusuf's explicit OK.
 2. **Never commit secrets:** the Anthropic key lives only as a Worker secret (`wrangler secret put`). `.env.production` holds `GATSBY_CHAT_API_URL` and must stay git-ignored.
-3. **Chatbot context must be truthful:** `resume.txt` and any added context describe only real experience, and in-progress projects are labeled as in progress. A richer source exists in the private `career/` project (`export/yusuf_unlu_experience_knowledge.md`). Ask before copying from it, because this repo is public.
-4. After editing posts or `resume.txt`, regenerate `context.js` before deploying the Worker.
+3. **Chatbot context must be truthful:** `workers/chat/knowledge.md` and any blog post describe only real experience, and in-progress projects are labeled as in progress. The canonical knowledge base lives in the private `career/export/yusuf_unlu_experience_knowledge.md`; edits here should be synced back there so career stays source of truth (this repo is public, career is not).
+4. After editing posts or `workers/chat/knowledge.md`, regenerate `context.js` (`node workers/chat/scripts/build-context.js`) before deploying the Worker.
 5. Keep SSR-safe code in components (no `window` during render; restore browser state in `useEffect`).
 
 ## Ideas already noted (from the chatbot post)
