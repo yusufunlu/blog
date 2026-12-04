@@ -73,3 +73,6 @@ yarn-error.log
 # Webstorm
 .idea
 *.Identifier
+
+# env files (any variant)
+.env*
