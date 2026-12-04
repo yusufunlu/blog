@@ -1,4 +1,79 @@
-<?xml version="1.0" encoding="UTF-8"?><rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom" version="2.0"><channel><title><![CDATA[Yusuf Unlu's Personal Blog RSS Feed]]></title><description><![CDATA[Yusuf Unlu Sw Blog]]></description><link>https://yusufunlu.github.io/blog</link><generator>GatsbyJS</generator><lastBuildDate>Fri, 27 Nov 2026 19:52:02 GMT</lastBuildDate><item><title><![CDATA[Adding an AI Chatbot to a Static Blog]]></title><description><![CDATA[Cloudflare Workers, Claude Haiku, and the auth model when there's no auth]]></description><link>https://yusufunlu.github.io/blog/AI Chatbot On Static Blog/</link><guid isPermaLink="false">https://yusufunlu.github.io/blog/AI Chatbot On Static Blog/</guid><pubDate>Mon, 16 Nov 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;I wanted recruiters and visitors to be able to ask questions about my background without having to scroll through blog posts or read the resume end to end. Something like: “How strong is Yusuf in Java?” and a grounded answer comes back.&lt;/p&gt;
+<?xml version="1.0" encoding="UTF-8"?><rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom" version="2.0"><channel><title><![CDATA[Yusuf Unlu's Personal Blog RSS Feed]]></title><description><![CDATA[Yusuf Unlu Sw Blog]]></description><link>https://yusufunlu.github.io/blog</link><generator>GatsbyJS</generator><lastBuildDate>Fri, 04 Dec 2026 06:57:01 GMT</lastBuildDate><item><title><![CDATA[How I run four projects with Claude Code — a hub, four repos, three agents]]></title><description><![CDATA[Agent-agnostic AGENTS.md, a coordinator that doesn't know details, and the rule that stops LLMs from lying about progress]]></description><link>https://yusufunlu.github.io/blog/How I Run Four Projects With Claude Code/</link><guid isPermaLink="false">https://yusufunlu.github.io/blog/How I Run Four Projects With Claude Code/</guid><pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;I have four side projects running in parallel, all meant to build evidence of senior backend work in Go, crypto, and LLM/agent systems. The frustration that drove this post is a small one. Every time I opened Claude Code in a different folder, the session had forgotten what the &lt;em&gt;other&lt;/em&gt; projects were doing. The chatbot session knew the blog; the blog session knew nothing about the crypto exchange. I didn’t want a project-level memory file in each repo saying “there are three siblings.” I wanted a coordinator that knew the whole picture and delegated down.&lt;/p&gt;
+&lt;p&gt;The setup I landed on is a hub repo that holds nothing except coordination, and four sibling repos it clones next to itself. One shared instruction file governs every project. Three neutral roles get called as subagents when they’re useful. This post is how it fits together and why the small decisions matter.&lt;/p&gt;
+&lt;h2 id=&quot;the-layout&quot;&gt;&lt;a href=&quot;#the-layout&quot; aria-hidden class=&quot;anchor&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; height=&quot;16&quot; version=&quot;1.1&quot; viewBox=&quot;0 0 16 16&quot; width=&quot;16&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; d=&quot;M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z&quot;&gt;&lt;/path&gt;&lt;/svg&gt;&lt;/a&gt;The layout&lt;/h2&gt;
+&lt;div class=&quot;gatsby-highlight&quot; data-language=&quot;text&quot;&gt;&lt;pre class=&quot;language-text&quot;&gt;&lt;code class=&quot;language-text&quot;&gt;my-agent-hub/
+  AGENTS.md         &amp;lt;- source of truth (any tool reads this)
+  CLAUDE.md         &amp;lt;- one line: @AGENTS.md
+  PROJECTS.md       &amp;lt;- status board
+  projects.json     &amp;lt;- list of repos to clone
+  scripts/
+    sync-projects.sh
+  agents/           &amp;lt;- neutral role definitions
+    reviewer.md
+    project-dev.md
+    portfolio-sync.md
+  .claude/agents/   &amp;lt;- thin Claude Code wrappers that point back to agents/
+  crypto-exchange/  &amp;lt;- its own git repo (gitignored by the hub)
+  blog/             &amp;lt;- its own git repo
+  go-tinyclient/    &amp;lt;- its own git repo
+  career/           &amp;lt;- its own git repo (private, local-only)&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;p&gt;The hub repo tracks only its own files. Every sibling is its own git repository, cloned into a sub-folder, and the hub’s &lt;code class=&quot;language-text&quot;&gt;.gitignore&lt;/code&gt; is one line, &lt;code class=&quot;language-text&quot;&gt;/*/&lt;/code&gt;, with narrow exceptions so the hub never accidentally tracks sibling contents.&lt;/p&gt;
+&lt;p&gt;The four projects:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;crypto-exchange&lt;/strong&gt; — a two-service mini exchange that matches orders off-chain (Java 21, Spring Boot 3.5, Kafka) and settles ERC-20 transfers on Ethereum Sepolia (Web3j, Postgres). Status: working. Next step is Testcontainers tests and Flyway migrations.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;blog&lt;/strong&gt; — this site. Gatsby on GitHub Pages, plus a Cloudflare Worker running an AI recruiter chatbot on Claude Haiku. (The chatbot was the subject of the previous post.)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;go-tinyclient&lt;/strong&gt; — a small HTTP client library in Go from 2021. Done, older code. It sits in the roster because it’s real evidence of pre-ChatGPT Go.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;career&lt;/strong&gt; — a private, local-only workspace where an agent reads job boards, decides fit against my criteria, fills applications, and tracks outcomes. Not public and never will be.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Two more projects are planned but not built: a Go stablecoin ledger and an LLM gateway. They appear on the status board as &lt;em&gt;planned&lt;/em&gt;, not &lt;em&gt;done&lt;/em&gt;. The honest-status rule is worth its own section below.&lt;/p&gt;
+&lt;h2 id=&quot;agent-agnostic-by-default&quot;&gt;&lt;a href=&quot;#agent-agnostic-by-default&quot; aria-hidden class=&quot;anchor&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; height=&quot;16&quot; version=&quot;1.1&quot; viewBox=&quot;0 0 16 16&quot; width=&quot;16&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; d=&quot;M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z&quot;&gt;&lt;/path&gt;&lt;/svg&gt;&lt;/a&gt;Agent-agnostic by default&lt;/h2&gt;
+&lt;p&gt;The core rule: nothing important lives in any one tool’s memory. Claude Code has an auto-memory system that writes files under &lt;code class=&quot;language-text&quot;&gt;~/.claude/projects/&amp;lt;slug&amp;gt;/memory/&lt;/code&gt;. Cursor and Codex have their own. These files are invisible to every other tool. If I ever switch tools, or run two tools in parallel, the “knowledge” evaporates.&lt;/p&gt;
+&lt;p&gt;So the convention is: every durable fact — roles, rules, status, strategy — goes into &lt;code class=&quot;language-text&quot;&gt;AGENTS.md&lt;/code&gt; or a sibling file in the repo. &lt;code class=&quot;language-text&quot;&gt;CLAUDE.md&lt;/code&gt; is a one-line wrapper:&lt;/p&gt;
+&lt;div class=&quot;gatsby-highlight&quot; data-language=&quot;text&quot;&gt;&lt;pre class=&quot;language-text&quot;&gt;&lt;code class=&quot;language-text&quot;&gt;@AGENTS.md&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;p&gt;That line tells Claude Code to load &lt;code class=&quot;language-text&quot;&gt;AGENTS.md&lt;/code&gt; as its project instructions. The next tool I try will get its own wrapper (&lt;code class=&quot;language-text&quot;&gt;.codex/&lt;/code&gt;, &lt;code class=&quot;language-text&quot;&gt;.cursor/&lt;/code&gt;, whatever is idiomatic) pointing back to the same file. The project’s instructions are tool-neutral.&lt;/p&gt;
+&lt;p&gt;Inside the career project I added an explicit section stating that no tool’s auto-memory should be used — durable knowledge goes in specific repo files, mapped to what kind of knowledge each one holds. A rule, not a wish.&lt;/p&gt;
+&lt;h2 id=&quot;the-coordinator-doesnt-know-details&quot;&gt;&lt;a href=&quot;#the-coordinator-doesnt-know-details&quot; aria-hidden class=&quot;anchor&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; height=&quot;16&quot; version=&quot;1.1&quot; viewBox=&quot;0 0 16 16&quot; width=&quot;16&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; d=&quot;M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z&quot;&gt;&lt;/path&gt;&lt;/svg&gt;&lt;/a&gt;The coordinator doesn’t know details&lt;/h2&gt;
+&lt;p&gt;When a Claude Code session starts at the hub, &lt;code class=&quot;language-text&quot;&gt;AGENTS.md&lt;/code&gt; tells it: you are the coordinator. You know what projects exist, their stage, and how they relate. You do not hold their details. Each project has its own &lt;code class=&quot;language-text&quot;&gt;AGENTS.md&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;So the hub session’s job is to answer questions like “which project is blocked on what”, “is the knowledge base in sync with reality”, “where does this new piece of information belong”, and to &lt;strong&gt;delegate&lt;/strong&gt; down. When it’s time to touch code inside a project, the right move is a separate session started in that project’s folder — or a subagent assigned to a specific role.&lt;/p&gt;
+&lt;h2 id=&quot;three-roles&quot;&gt;&lt;a href=&quot;#three-roles&quot; aria-hidden class=&quot;anchor&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; height=&quot;16&quot; version=&quot;1.1&quot; viewBox=&quot;0 0 16 16&quot; width=&quot;16&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; d=&quot;M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z&quot;&gt;&lt;/path&gt;&lt;/svg&gt;&lt;/a&gt;Three roles&lt;/h2&gt;
+&lt;p&gt;The &lt;code class=&quot;language-text&quot;&gt;agents/&lt;/code&gt; folder has three neutral role definitions:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;reviewer&lt;/strong&gt; — read-only diff/feature review for correctness, security, clarity, test coverage.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;project-dev&lt;/strong&gt; — implements features inside one specific project.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;portfolio-sync&lt;/strong&gt; — propagates project milestones to the README, resume notes, and the chatbot’s knowledge base.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Each role is a plain Markdown file with a one-paragraph purpose and a checklist. A Claude Code session discovers them because a matching wrapper at &lt;code class=&quot;language-text&quot;&gt;.claude/agents/&amp;lt;name&amp;gt;.md&lt;/code&gt; carries YAML frontmatter and one line of body: “follow the role definition in &lt;code class=&quot;language-text&quot;&gt;agents/&amp;lt;name&amp;gt;.md&lt;/code&gt;”. If I ever try a tool that discovers subagents differently, I write the same wrapper in that tool’s format. The role itself doesn’t change.&lt;/p&gt;
+&lt;p&gt;A typical coordinator interaction looks like: I type &lt;code class=&quot;language-text&quot;&gt;@reviewer please check the last commit in crypto-exchange&lt;/code&gt;. The coordinator invokes the subagent, which reads its role file plus the hub rules, runs its checks, and returns a ranked list of findings. The coordinator doesn’t do the review itself — that would pollute its context with code it doesn’t need to remember.&lt;/p&gt;
+&lt;h2 id=&quot;the-sync-script&quot;&gt;&lt;a href=&quot;#the-sync-script&quot; aria-hidden class=&quot;anchor&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; height=&quot;16&quot; version=&quot;1.1&quot; viewBox=&quot;0 0 16 16&quot; width=&quot;16&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; d=&quot;M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z&quot;&gt;&lt;/path&gt;&lt;/svg&gt;&lt;/a&gt;The sync script&lt;/h2&gt;
+&lt;p&gt;The hub’s &lt;code class=&quot;language-text&quot;&gt;projects.json&lt;/code&gt; lists each sibling repo:&lt;/p&gt;
+&lt;div class=&quot;gatsby-highlight&quot; data-language=&quot;json&quot;&gt;&lt;pre class=&quot;language-json&quot;&gt;&lt;code class=&quot;language-json&quot;&gt;&lt;span class=&quot;token punctuation&quot;&gt;{&lt;/span&gt;
+  &lt;span class=&quot;token property&quot;&gt;&quot;projects&quot;&lt;/span&gt;&lt;span class=&quot;token operator&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;token punctuation&quot;&gt;[&lt;/span&gt;
+    &lt;span class=&quot;token punctuation&quot;&gt;{&lt;/span&gt;
+      &lt;span class=&quot;token property&quot;&gt;&quot;name&quot;&lt;/span&gt;&lt;span class=&quot;token operator&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;token string&quot;&gt;&quot;crypto-exchange&quot;&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;,&lt;/span&gt;
+      &lt;span class=&quot;token property&quot;&gt;&quot;folder&quot;&lt;/span&gt;&lt;span class=&quot;token operator&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;token string&quot;&gt;&quot;crypto-exchange&quot;&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;,&lt;/span&gt;
+      &lt;span class=&quot;token property&quot;&gt;&quot;repo&quot;&lt;/span&gt;&lt;span class=&quot;token operator&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;token string&quot;&gt;&quot;https://github.com/yusufunlu/crypto-exchange.git&quot;&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;,&lt;/span&gt;
+      &lt;span class=&quot;token property&quot;&gt;&quot;branch&quot;&lt;/span&gt;&lt;span class=&quot;token operator&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;token string&quot;&gt;&quot;main&quot;&lt;/span&gt;
+    &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;
+  &lt;span class=&quot;token punctuation&quot;&gt;]&lt;/span&gt;
+&lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;p&gt;&lt;code class=&quot;language-text&quot;&gt;scripts/sync-projects.sh&lt;/code&gt; is the first thing any agent runs at session start. It clones missing repos, fast-forwards clean ones, and — critically — never touches a repo with uncommitted changes or unpushed commits. It only reports those as &lt;code class=&quot;language-text&quot;&gt;DIRTY&lt;/code&gt;, &lt;code class=&quot;language-text&quot;&gt;AHEAD&lt;/code&gt;, or &lt;code class=&quot;language-text&quot;&gt;DIVERGED&lt;/code&gt;. If a sibling has in-progress work, the coordinator sees it and tells me instead of helpfully overwriting anything.&lt;/p&gt;
+&lt;h2 id=&quot;honest-status-enforced-in-the-rules&quot;&gt;&lt;a href=&quot;#honest-status-enforced-in-the-rules&quot; aria-hidden class=&quot;anchor&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; height=&quot;16&quot; version=&quot;1.1&quot; viewBox=&quot;0 0 16 16&quot; width=&quot;16&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; d=&quot;M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z&quot;&gt;&lt;/path&gt;&lt;/svg&gt;&lt;/a&gt;Honest status, enforced in the rules&lt;/h2&gt;
+&lt;p&gt;LLMs are good at describing things. They are also good at describing &lt;em&gt;unbuilt things&lt;/em&gt; as if they exist. Left unchecked, I’d end up with a README that claims a feature is live, a resume bullet that overstates a project, or a chatbot that confidently answers “yes, that’s done” about something that is three-quarters planning.&lt;/p&gt;
+&lt;p&gt;Rule 7 in the hub &lt;code class=&quot;language-text&quot;&gt;AGENTS.md&lt;/code&gt;:&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;Be honest about status: never describe in-progress work as finished in READMEs, resumes, or chatbot context.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;This flows everywhere. The status board uses &lt;code class=&quot;language-text&quot;&gt;Working&lt;/code&gt;, &lt;code class=&quot;language-text&quot;&gt;Live&lt;/code&gt;, &lt;code class=&quot;language-text&quot;&gt;Done&lt;/code&gt;, &lt;code class=&quot;language-text&quot;&gt;Active&lt;/code&gt;, &lt;code class=&quot;language-text&quot;&gt;Planned&lt;/code&gt;. The chatbot’s knowledge base has a section-0 instruction telling the model not to upgrade skill levels or describe planned work as done. The &lt;code class=&quot;language-text&quot;&gt;portfolio-sync&lt;/code&gt; role is literally about propagating real changes, not aspirational ones, to the public surfaces.&lt;/p&gt;
+&lt;h2 id=&quot;whats-coming-next&quot;&gt;&lt;a href=&quot;#whats-coming-next&quot; aria-hidden class=&quot;anchor&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; height=&quot;16&quot; version=&quot;1.1&quot; viewBox=&quot;0 0 16 16&quot; width=&quot;16&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; d=&quot;M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z&quot;&gt;&lt;/path&gt;&lt;/svg&gt;&lt;/a&gt;What’s coming next&lt;/h2&gt;
+&lt;p&gt;The career project is where this gets interesting. Two new subagents are planned:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;job-finder&lt;/strong&gt; — searches LinkedIn and a curated list of boards (ATS public APIs for Greenhouse, Ashby, Lever; a few crypto-specific sites that need a logged-in browser), scores each listing against my criteria, and drops qualifying jobs into a queue folder as Markdown with a YAML header (salary, tech, apply link, resume variant).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;job-applier&lt;/strong&gt; — picks jobs from that queue, opens the apply link in Chrome, fills the form from the profile, reads verification codes from Gmail when needed, and either submits or files the blocker in a “not-completed” folder with the reason.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Two agents, one filesystem queue between them, no shared memory other than the files they both read. That’s the pattern I want to prove out, because it’s also what a lot of production LLM systems look like under the hood — a graph of small, well-scoped agents passing structured artifacts around, with the human in the loop only where it matters: CAPTCHAs, new accounts, approvals.&lt;/p&gt;
+&lt;p&gt;The hub pattern isn’t ambitious on its own. It’s a few files and a sync script. What it buys is the ability to run several projects in parallel without any of them drifting out of sync — and the discipline to keep the LLM honest about what’s real.&lt;/p&gt;
+                &lt;div style=&quot;margin-top=55px; font-style: italic;&quot;&gt;(This is an article posted to my blog at overreacted.io. You can read it online by &lt;a href=&quot;https://yusufunlu.github.io/blog/How I Run Four Projects With Claude Code/&quot;&gt;clicking here&lt;/a&gt;.)&lt;/div&gt;
+              </content:encoded></item><item><title><![CDATA[Adding an AI Chatbot to a Static Blog]]></title><description><![CDATA[Cloudflare Workers, Claude Haiku, and the auth model when there's no auth]]></description><link>https://yusufunlu.github.io/blog/AI Chatbot On Static Blog/</link><guid isPermaLink="false">https://yusufunlu.github.io/blog/AI Chatbot On Static Blog/</guid><pubDate>Mon, 16 Nov 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;I wanted recruiters and visitors to be able to ask questions about my background without having to scroll through blog posts or read the resume end to end. Something like: “How strong is Yusuf in Java?” and a grounded answer comes back.&lt;/p&gt;
 &lt;p&gt;This post is how I built that, and the one bit most people get wrong — the auth model between the browser and the backend.&lt;/p&gt;
 &lt;h2 id=&quot;the-constraint&quot;&gt;&lt;a href=&quot;#the-constraint&quot; aria-hidden class=&quot;anchor&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; height=&quot;16&quot; version=&quot;1.1&quot; viewBox=&quot;0 0 16 16&quot; width=&quot;16&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; d=&quot;M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z&quot;&gt;&lt;/path&gt;&lt;/svg&gt;&lt;/a&gt;The constraint&lt;/h2&gt;
 &lt;p&gt;This blog is a Gatsby static site served from GitHub Pages. GitHub Pages serves only static files; it will not run server code. So any LLM call has to happen somewhere else, because the API key cannot be in the browser bundle. Anyone can “View Source” on a static page and steal an embedded key.&lt;/p&gt;
@@ -822,17 +897,17 @@ initialization-mode, generate-ddl and hibernate.ddl-auto are inputs&lt;/p&gt;
 &lt;p&gt;Spring Boot chooses a default value for you based on whether it thinks your database is embedded. It defaults to create-drop if no schema manager has been detected or none in all other cases. An embedded database is detected by looking at the Connection type and JDBC url. hsqldb, h2, and derby are candidates, and others are not. &lt;/p&gt;
 &lt;p&gt;Sometimes calculating default values are incorrect for DDL and DML. So I am planning to move all those to Flyway.&lt;/p&gt;
                 &lt;div style=&quot;margin-top=55px; font-style: italic;&quot;&gt;(This is an article posted to my blog at overreacted.io. You can read it online by &lt;a href=&quot;https://yusufunlu.github.io/blog/Spring Data Initialization/&quot;&gt;clicking here&lt;/a&gt;.)&lt;/div&gt;
-              </content:encoded></item><item><title><![CDATA[React Hooks And Context]]></title><description><![CDATA[Over the Redux and React Hooks]]></description><link>https://yusufunlu.github.io/blog/React Hooks And Context/</link><guid isPermaLink="false">https://yusufunlu.github.io/blog/React Hooks And Context/</guid><pubDate>Thu, 06 May 2021 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;React hook kullanmanız için React dependancy en az 16.8 olmalıdır.
-Kendi hook’larımızı yazabileceğimiz gibi React bize hazır hook’lar da sunar. &lt;strong&gt;useState&lt;/strong&gt;, &lt;strong&gt;useEffect&lt;/strong&gt;&lt;/p&gt;
+              </content:encoded></item><item><title><![CDATA[React Hooks And Context]]></title><description><![CDATA[Over Redux and React Hooks]]></description><link>https://yusufunlu.github.io/blog/React Hooks And Context/</link><guid isPermaLink="false">https://yusufunlu.github.io/blog/React Hooks And Context/</guid><pubDate>Thu, 06 May 2021 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;To use React hooks your React dependency must be at least 16.8.
+You can write your own hooks, and React also ships built-in ones: &lt;strong&gt;useState&lt;/strong&gt;, &lt;strong&gt;useEffect&lt;/strong&gt;, and more.&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;Hooks döngüler ve if gibi koşullardan çağrılmamalı&lt;/li&gt;
-&lt;li&gt;Hooks sadece function react component’lerden veya kendi yazdığımız hook’lardan çağrılmalı. Düz javascript kodlarından çağrılmamalı&lt;/li&gt;
+&lt;li&gt;Hooks must not be called from loops or conditionals like &lt;code class=&quot;language-text&quot;&gt;if&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;Hooks must only be called from React function components or from your own custom hooks. They must not be called from plain JavaScript.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;usestate&quot;&gt;&lt;a href=&quot;#usestate&quot; aria-hidden class=&quot;anchor&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; height=&quot;16&quot; version=&quot;1.1&quot; viewBox=&quot;0 0 16 16&quot; width=&quot;16&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; d=&quot;M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z&quot;&gt;&lt;/path&gt;&lt;/svg&gt;&lt;/a&gt;useState&lt;/h2&gt;
 &lt;div class=&quot;gatsby-highlight&quot; data-language=&quot;text&quot;&gt;&lt;pre class=&quot;language-text&quot;&gt;&lt;code class=&quot;language-text&quot;&gt;import React, { useState } from &amp;#39;react&amp;#39;;
 
 function Example() {
-  // &amp;quot;count&amp;quot; diyeceğimiz yeni bir state değişkeni tanımlayın
+  // Declare a new state variable, which we&amp;#39;ll call &amp;quot;count&amp;quot;
   const [count, setCount] = useState(0);
 
   return (
@@ -845,12 +920,12 @@ function Example() {
   );
 }&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;useState&lt;/strong&gt; bir hook’tur ve geriye bir çift döner. İlki oluşturulan state alanınının değeridir, ikincisi de bu state’i set etmek için gereken fonksiyondur. &lt;/li&gt;
-&lt;li&gt;Hook’lardan önce function component’ler state’e sahip olamıyordu ama artık olabiliyor&lt;/li&gt;
-&lt;li&gt;Artık react hook’ları kullanıyorsak react class component kullanmak zorunda değiliz.&lt;/li&gt;
-&lt;li&gt;Artık function component ile her işi yapabildiğimize göre &lt;strong&gt;this&lt;/strong&gt; de kullanamayız ve gerek de yoktur.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;useState&lt;/strong&gt; is a hook and returns a pair. The first value is the current state, the second is the function that sets it.&lt;/li&gt;
+&lt;li&gt;Before hooks, function components could not have state; now they can.&lt;/li&gt;
+&lt;li&gt;If we are using React hooks, we no longer need to use React class components.&lt;/li&gt;
+&lt;li&gt;And since we can do everything with function components, we neither can nor need to use &lt;code class=&quot;language-text&quot;&gt;this&lt;/code&gt;.&lt;/li&gt;
 &lt;/ul&gt;
-&lt;p&gt;Hook kullanmadan, class component ile yukarıdaki kodu şöyle yazabilirdik.&lt;/p&gt;
+&lt;p&gt;Without hooks, in a class component, the code above would look like this:&lt;/p&gt;
 &lt;div class=&quot;gatsby-highlight&quot; data-language=&quot;text&quot;&gt;&lt;pre class=&quot;language-text&quot;&gt;&lt;code class=&quot;language-text&quot;&gt;class Example extends React.Component {
   constructor(props) {
     super(props);
@@ -871,19 +946,19 @@ function Example() {
   }
 }&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
 &lt;ul&gt;
-&lt;li&gt;this.state.count =&gt; count &lt;/li&gt;
-&lt;li&gt;this.setState({ count: this.state.count + 1 }) =&gt; setCount(count + 1)&lt;/li&gt;
+&lt;li&gt;&lt;code class=&quot;language-text&quot;&gt;this.state.count&lt;/code&gt; =&gt; &lt;code class=&quot;language-text&quot;&gt;count&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;code class=&quot;language-text&quot;&gt;this.setState({ count: this.state.count + 1 })&lt;/code&gt; =&gt; &lt;code class=&quot;language-text&quot;&gt;setCount(count + 1)&lt;/code&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id=&quot;useeffect&quot;&gt;&lt;a href=&quot;#useeffect&quot; aria-hidden class=&quot;anchor&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; height=&quot;16&quot; version=&quot;1.1&quot; viewBox=&quot;0 0 16 16&quot; width=&quot;16&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; d=&quot;M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z&quot;&gt;&lt;/path&gt;&lt;/svg&gt;&lt;/a&gt;useEffect&lt;/h2&gt;
-&lt;p&gt;Mutasyonlar, abonelikler, zamanlayıcılar, loglama, ve diğer yan etkisi olan işlemler bir fonksiyon bileşenin render aşamasında bulunmazlar.&lt;/p&gt;
+&lt;p&gt;Mutations, subscriptions, timers, logging, and other side effects do not belong in the render phase of a function component.&lt;/p&gt;
 &lt;div class=&quot;gatsby-highlight&quot; data-language=&quot;text&quot;&gt;&lt;pre class=&quot;language-text&quot;&gt;&lt;code class=&quot;language-text&quot;&gt;import React, { useState, useEffect } from &amp;#39;react&amp;#39;;
 
 function Example() {
   const [count, setCount] = useState(0);
 
-  // componentDidMount ve componentDidUpdate kullanımına benzer bir kullanım sunar:
+  // Similar to componentDidMount and componentDidUpdate:
   useEffect(() =&amp;gt; {
-    // tarayıcının başlık bölümünü değiştirmemizi sağlar
+    // Lets us change the document title from here
     document.title = `You clicked ${count} times`;
   });
 
@@ -897,9 +972,9 @@ function Example() {
   );
 }&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
 &lt;ul&gt;
-&lt;li&gt;useEffect component her render tamamlandıktan sonra çalışır. &lt;/li&gt;
-&lt;li&gt;amacı render tamamlandıktan sonra yen etkileri uygulamaktır&lt;/li&gt;
-&lt;li&gt;useEffect geriye bir function döndürürse o da component DOM’dan unmount olduğunda ve bir sonraki useEffect hesaplamadan önce çalıştırır&lt;/li&gt;
+&lt;li&gt;&lt;code class=&quot;language-text&quot;&gt;useEffect&lt;/code&gt; runs after every completed render.&lt;/li&gt;
+&lt;li&gt;Its purpose is to apply side effects after render.&lt;/li&gt;
+&lt;li&gt;If &lt;code class=&quot;language-text&quot;&gt;useEffect&lt;/code&gt; returns a function, React runs that function when the component unmounts from the DOM, and also before the next &lt;code class=&quot;language-text&quot;&gt;useEffect&lt;/code&gt; runs.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;div class=&quot;gatsby-highlight&quot; data-language=&quot;text&quot;&gt;&lt;pre class=&quot;language-text&quot;&gt;&lt;code class=&quot;language-text&quot;&gt;function FriendStatusWithCounter(props) {
   const [count, setCount] = useState(0);
@@ -931,7 +1006,7 @@ function Example() {
 }&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
 &lt;ul&gt;
 &lt;li&gt;
-&lt;p&gt;useEffect return unmount sırasında çalıştığını gösterene akış aşağıdadır.&lt;/p&gt;
+&lt;p&gt;The sequence showing when the &lt;code class=&quot;language-text&quot;&gt;useEffect&lt;/code&gt; return runs on unmount is below.&lt;/p&gt;
 &lt;div class=&quot;gatsby-highlight&quot; data-language=&quot;text&quot;&gt;&lt;pre class=&quot;language-text&quot;&gt;&lt;code class=&quot;language-text&quot;&gt;// Mount with { friend: { id: 100 } } props
 ChatAPI.subscribeToFriendStatus(100, handleStatusChange);     // Run first effect&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
 &lt;/li&gt;
@@ -939,20 +1014,20 @@ ChatAPI.subscribeToFriendStatus(100, handleStatusChange);     // Run first effec
 &lt;p&gt;// Update with { friend: { id: 200 } } props
 ChatAPI.unsubscribeFromFriendStatus(100, handleStatusChange); // Clean up previous effect
 ChatAPI.subscribeToFriendStatus(200, handleStatusChange);     // Run next effect&lt;/p&gt;
-&lt;div class=&quot;gatsby-highlight&quot; data-language=&quot;text&quot;&gt;&lt;pre class=&quot;language-text&quot;&gt;&lt;code class=&quot;language-text&quot;&gt;Her sefereinde component re render olmasını istemiyorsak 2. parametre veririz&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;div class=&quot;gatsby-highlight&quot; data-language=&quot;text&quot;&gt;&lt;pre class=&quot;language-text&quot;&gt;&lt;code class=&quot;language-text&quot;&gt;If we don&amp;#39;t want the effect to run on every re-render, we pass a second parameter:&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
 &lt;p&gt;useEffect(() =&gt; {
 document.title = &lt;code class=&quot;language-text&quot;&gt;You clicked ${count} times&lt;/code&gt;;
 }, [count]); // Only re-run the effect if count changes&lt;/p&gt;
-&lt;div class=&quot;gatsby-highlight&quot; data-language=&quot;text&quot;&gt;&lt;pre class=&quot;language-text&quot;&gt;&lt;code class=&quot;language-text&quot;&gt;* ``npm install eslint-plugin-react-hooks --save-dev`` ile hooklar yalnızca function component ve diğer hooklardan çağrıldığı denetlebilir
+&lt;div class=&quot;gatsby-highlight&quot; data-language=&quot;text&quot;&gt;&lt;pre class=&quot;language-text&quot;&gt;&lt;code class=&quot;language-text&quot;&gt;* With ``npm install eslint-plugin-react-hooks --save-dev`` you can lint that hooks are only called from function components and other hooks.
 
-* useState yalnızca ilk renderda çalışır 
-* ağır hesaplar için lazy initial state aşağıdaki yapılabilir&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+* `useState`&amp;#39;s initializer only runs on the first render.
+* For heavy computations, use lazy initial state:&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
 &lt;p&gt;const [state, setState] = useState(() =&gt; {
 const initialState = someExpensiveComputation(props);
 return initialState;
 });&lt;/p&gt;
 &lt;div class=&quot;gatsby-highlight&quot; data-language=&quot;text&quot;&gt;&lt;pre class=&quot;language-text&quot;&gt;&lt;code class=&quot;language-text&quot;&gt;## useContext
-* iç içe componentlerden context verilerine erişimi sağlar&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+* Lets nested components read values from a context.&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
 &lt;p&gt;const themes = {
 light: {
 foreground: “#000000”,
@@ -987,13 +1062,14 @@ I am styled by theme context!
 );
 }&lt;/p&gt;
 &lt;div class=&quot;gatsby-highlight&quot; data-language=&quot;text&quot;&gt;&lt;pre class=&quot;language-text&quot;&gt;&lt;code class=&quot;language-text&quot;&gt;## useReducer
-* useState‘e bir alternatiftir
-* karmaşık bir state mantığı varsa useState&amp;#39;e göre avantajlıdır
-imzası aşağıdaki gibidir
-``const [state, dispatch] = useReducer(reducer, initialArg, init);``
-* callback göndermeye gerek yoktur bunun yerine dispatch methodu döner zaten
+* An alternative to `useState`.
+* Preferable to `useState` when the state logic is complex.
 
-Temel bir örnek aşağıdaki gibidir.&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+The signature is:
+``const [state, dispatch] = useReducer(reducer, initialArg, init);``
+* No need to send a callback — it returns a `dispatch` method instead.
+
+A basic example:&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
 &lt;p&gt;const initialState = {count: 0};&lt;/p&gt;
 &lt;p&gt;function reducer(state, action) {
 switch (action.type) {
@@ -1015,7 +1091,7 @@ Count: {state.count}
 &amp;#x3C;/&gt;
 );
 }&lt;/p&gt;
-&lt;div class=&quot;gatsby-highlight&quot; data-language=&quot;text&quot;&gt;&lt;pre class=&quot;language-text&quot;&gt;&lt;code class=&quot;language-text&quot;&gt;* State başlangıç değerlerini hesaplamak ağırsa aşağıdaki gibi yapılabilir&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;div class=&quot;gatsby-highlight&quot; data-language=&quot;text&quot;&gt;&lt;pre class=&quot;language-text&quot;&gt;&lt;code class=&quot;language-text&quot;&gt;* If computing the initial state is expensive, you can do it like this:&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
 &lt;p&gt;function init(initialCount) {
 return {count: initialCount};
 }&lt;/p&gt;
@@ -1145,7 +1221,7 @@ If Heisenberg uncertainty principle didn’t exist which means determism and Lap
 &lt;/ul&gt;
 &lt;h1 id=&quot;to-be-continued&quot;&gt;&lt;a href=&quot;#to-be-continued&quot; aria-hidden class=&quot;anchor&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; height=&quot;16&quot; version=&quot;1.1&quot; viewBox=&quot;0 0 16 16&quot; width=&quot;16&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; d=&quot;M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z&quot;&gt;&lt;/path&gt;&lt;/svg&gt;&lt;/a&gt;To be continued&lt;/h1&gt;
                 &lt;div style=&quot;margin-top=55px; font-style: italic;&quot;&gt;(This is an article posted to my blog at overreacted.io. You can read it online by &lt;a href=&quot;https://yusufunlu.github.io/blog/Spring Circuit Breaker/&quot;&gt;clicking here&lt;/a&gt;.)&lt;/div&gt;
-              </content:encoded></item><item><title><![CDATA[Linux Subsystem in Windows]]></title><description><![CDATA[Kurduğum uygulamalar ve Windows Mount]]></description><link>https://yusufunlu.github.io/blog/Linux Subsystem in Windows/</link><guid isPermaLink="false">https://yusufunlu.github.io/blog/Linux Subsystem in Windows/</guid><pubDate>Thu, 27 Aug 2020 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;Wsl yani Windows Subsystem for Linux başladığı yeri görmek için pwd komutu ile yazdırdım.
+              </content:encoded></item><item><title><![CDATA[Linux Subsystem in Windows]]></title><description><![CDATA[Apps I installed and the Windows mount]]></description><link>https://yusufunlu.github.io/blog/Linux Subsystem in Windows/</link><guid isPermaLink="false">https://yusufunlu.github.io/blog/Linux Subsystem in Windows/</guid><pubDate>Thu, 27 Aug 2020 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;To see where WSL (Windows Subsystem for Linux) starts, I ran &lt;code class=&quot;language-text&quot;&gt;pwd&lt;/code&gt;.
 
   &lt;a
     class=&quot;gatsby-resp-image-link&quot;
@@ -1166,7 +1242,7 @@ If Heisenberg uncertainty principle didn’t exist which means determism and Lap
       &lt;img
         class=&quot;gatsby-resp-image-image&quot;
         style=&quot;width: 100%; height: 100%; margin: 0; vertical-align: middle; position: absolute; top: 0; left: 0; box-shadow: inset 0px 0px 0px 400px white;&quot;
-        alt=&quot;Başlama noktası&quot;
+        alt=&quot;Starting point&quot;
         title=&quot;&quot;
         src=&quot;https://yusufunlu.github.io/blog/blog/static/7d56ba4277ebc58d5bfc54111569d9d7/d587d/First_command.png&quot;
         srcset=&quot;/blog/static/7d56ba4277ebc58d5bfc54111569d9d7/12f09/First_command.png 148w,
@@ -1179,9 +1255,8 @@ If Heisenberg uncertainty principle didn’t exist which means determism and Lap
   
   &lt;/a&gt;
     
-Yukarıda göründüğü gibi benim user’ımın bulunduğu path’dir bu. Az sonra bu noktayı değiştireceğiz.
-2 directory kadar yukarı çıkıp oradan neler olduğunu baktığımızda birçok klasör içinde bir de ‘mnt’ diye bir klasör olduğunu görüyoruz.
-‘ls’ komutu ile mnt içindekilere bakdığımızda c klasörü bu bizim Windows’umuzun bulunduğu klasör.
+As you can see above, this is the path of my user’s home directory. We’ll change this shortly.&lt;/p&gt;
+&lt;p&gt;Going two directories up and looking around, among many folders there’s one called &lt;code class=&quot;language-text&quot;&gt;mnt&lt;/code&gt;. Running &lt;code class=&quot;language-text&quot;&gt;ls&lt;/code&gt; inside it, the &lt;code class=&quot;language-text&quot;&gt;c&lt;/code&gt; folder is where Windows lives.
 
   &lt;a
     class=&quot;gatsby-resp-image-link&quot;
@@ -1215,10 +1290,10 @@ Yukarıda göründüğü gibi benim user’ımın bulunduğu path’dir bu. Az s
   
   &lt;/a&gt;
     &lt;/p&gt;
-&lt;p&gt;Çoğu Linux dağıtımında mesela benimki Ubuntu komut satırında tanımlı uygulamalar, enviroment variables ve bazı sistem ayarları ’~/.bashrc’ dosyasında tutulur.  Hatta Mac’de de burada. Buradaki &lt;strong&gt;~&lt;/strong&gt; ismi tilda diye geçer Türkçe klavyelerde ALT GR ve ü harfi ile yapılır. Bu &lt;strong&gt;~&lt;/strong&gt; adresi aslında benim user’ımın adresidir yani  &lt;strong&gt;/home/yusufu&lt;/strong&gt;&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;~/.bashrc&lt;/strong&gt; dosyasını düzenleyip komut satırı başladığı an artık &lt;strong&gt;/home/yusufu&lt;/strong&gt; klasöründen başlama da &lt;strong&gt;/mnt/c/Users/yusufu/Projects&lt;/strong&gt; adresinden başla.&lt;/p&gt;
-&lt;p&gt;Bunun için çoğu Linux’da hazır gelen komut satırı için text editörü olan nano ile &lt;strong&gt;~/.bashrc&lt;/strong&gt; düzenleyeceğim.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;nano ~/.bashrc&lt;/strong&gt; ile açıp dosya sonuna &lt;strong&gt;/mnt/c/Users/yusufu/Projects&lt;/strong&gt; yazdım.
+&lt;p&gt;On most Linux distributions — mine is Ubuntu — commands, environment variables, and some system settings for the shell live in &lt;code class=&quot;language-text&quot;&gt;~/.bashrc&lt;/code&gt;. Same on macOS. The &lt;code class=&quot;language-text&quot;&gt;~&lt;/code&gt; here is called &lt;em&gt;tilde&lt;/em&gt;; on a Turkish keyboard it’s &lt;code class=&quot;language-text&quot;&gt;AltGr&lt;/code&gt; + &lt;code class=&quot;language-text&quot;&gt;ü&lt;/code&gt;. The &lt;code class=&quot;language-text&quot;&gt;~&lt;/code&gt; is the path to my user’s home, i.e. &lt;code class=&quot;language-text&quot;&gt;/home/yusufu&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;I want to edit &lt;code class=&quot;language-text&quot;&gt;~/.bashrc&lt;/code&gt; so that when the shell starts, instead of starting in &lt;code class=&quot;language-text&quot;&gt;/home/yusufu&lt;/code&gt; it starts in &lt;code class=&quot;language-text&quot;&gt;/mnt/c/Users/yusufu/Projects&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;For that I’ll use &lt;code class=&quot;language-text&quot;&gt;nano&lt;/code&gt;, the terminal text editor that ships with most Linux distros.&lt;/p&gt;
+&lt;p&gt;I opened it with &lt;code class=&quot;language-text&quot;&gt;nano ~/.bashrc&lt;/code&gt; and appended &lt;code class=&quot;language-text&quot;&gt;/mnt/c/Users/yusufu/Projects&lt;/code&gt; at the end.
 
   &lt;a
     class=&quot;gatsby-resp-image-link&quot;
@@ -1239,7 +1314,7 @@ Yukarıda göründüğü gibi benim user’ımın bulunduğu path’dir bu. Az s
       &lt;img
         class=&quot;gatsby-resp-image-image&quot;
         style=&quot;width: 100%; height: 100%; margin: 0; vertical-align: middle; position: absolute; top: 0; left: 0; box-shadow: inset 0px 0px 0px 400px white;&quot;
-        alt=&quot;Root Path&quot;
+        alt=&quot;Edit bashrc&quot;
         title=&quot;&quot;
         src=&quot;https://yusufunlu.github.io/blog/blog/static/830378d10ef3c4e5e9ba34b59a0bdf84/fcda8/bashrc_edit.png&quot;
         srcset=&quot;/blog/static/830378d10ef3c4e5e9ba34b59a0bdf84/12f09/bashrc_edit.png 148w,
@@ -1253,7 +1328,7 @@ Yukarıda göründüğü gibi benim user’ımın bulunduğu path’dir bu. Az s
   
   &lt;/a&gt;
     &lt;/p&gt;
-&lt;p&gt;Yaptığım değişiklik hemen komut satırına yansıması için &lt;strong&gt;source ~/.bashrc&lt;/strong&gt; yazdım ve komut satırı yeniden yüklenip istediğim adreste başladı.&lt;/p&gt;
+&lt;p&gt;To apply the change immediately I ran &lt;code class=&quot;language-text&quot;&gt;source ~/.bashrc&lt;/code&gt;; the shell reloaded and started at the path I wanted.&lt;/p&gt;
 &lt;p&gt;
   &lt;a
     class=&quot;gatsby-resp-image-link&quot;
@@ -1274,7 +1349,7 @@ Yukarıda göründüğü gibi benim user’ımın bulunduğu path’dir bu. Az s
       &lt;img
         class=&quot;gatsby-resp-image-image&quot;
         style=&quot;width: 100%; height: 100%; margin: 0; vertical-align: middle; position: absolute; top: 0; left: 0; box-shadow: inset 0px 0px 0px 400px white;&quot;
-        alt=&quot;Root Path&quot;
+        alt=&quot;Source bashrc&quot;
         title=&quot;&quot;
         src=&quot;https://yusufunlu.github.io/blog/blog/static/b5db8717550ced73edb82604d167ca2d/fcb94/source_bashrc.png&quot;
         srcset=&quot;/blog/static/b5db8717550ced73edb82604d167ca2d/12f09/source_bashrc.png 148w,
@@ -1287,22 +1362,22 @@ Yukarıda göründüğü gibi benim user’ımın bulunduğu path’dir bu. Az s
   
   &lt;/a&gt;
     &lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Uyarı&lt;/strong&gt;: Linux tarafında bir uygulama yüklersem bunu yukarıdaki adrese yüklemez sadece Linux komut satırından Windows dosyaları ile çalışmak için yaptım. Çünkü WSL’de arayüz yok Windows’daki code editörleri kullanarak kod yazıp bunları Linux ile çalıştırmak istiyorum.&lt;/p&gt;
-&lt;p&gt;İlk yüklendiğinde hangi paketler ile gelmiş bunu daha sonra ile karşılaştırmak için yüklü paketlerin listesini bir dosyaya aşağığdaki gibi kaydediyorum.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;apt list —installed &gt;history$(date +“%b-%d-%Y-%H-%M-%S”).txt&lt;/strong&gt;
-&lt;strong&gt;grep install /var/log/dpkg.log &gt; dpkg-$(date +“%b-%d-%Y-%H-%M-%S”).log&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Note:&lt;/strong&gt; this does not install Linux-side applications into that Windows path. I only did it so I could work on Windows files from the Linux shell. WSL has no GUI — I want to write code in Windows editors and run it from Linux.&lt;/p&gt;
+&lt;p&gt;To compare installed packages later, I save the current list right after a fresh install:&lt;/p&gt;
+&lt;div class=&quot;gatsby-highlight&quot; data-language=&quot;text&quot;&gt;&lt;pre class=&quot;language-text&quot;&gt;&lt;code class=&quot;language-text&quot;&gt;apt list --installed &amp;gt; history$(date +&amp;quot;%b-%d-%Y-%H-%M-%S&amp;quot;).txt
+grep install /var/log/dpkg.log &amp;gt; dpkg-$(date +&amp;quot;%b-%d-%Y-%H-%M-%S&amp;quot;).log&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
                 &lt;div style=&quot;margin-top=55px; font-style: italic;&quot;&gt;(This is an article posted to my blog at overreacted.io. You can read it online by &lt;a href=&quot;https://yusufunlu.github.io/blog/Linux Subsystem in Windows/&quot;&gt;clicking here&lt;/a&gt;.)&lt;/div&gt;
-              </content:encoded></item><item><title><![CDATA[Jhipster ile Spring best practice şablon proje]]></title><description><![CDATA[Spring Cloud ve Microservice proje]]></description><link>https://yusufunlu.github.io/blog/Jhipster/</link><guid isPermaLink="false">https://yusufunlu.github.io/blog/Jhipster/</guid><pubDate>Thu, 27 Aug 2020 00:00:00 GMT</pubDate><content:encoded>&lt;h2 id=&quot;jhipster-nedir-ve-neden-kullanalım&quot;&gt;&lt;a href=&quot;#jhipster-nedir-ve-neden-kullanal%C4%B1m&quot; aria-hidden class=&quot;anchor&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; height=&quot;16&quot; version=&quot;1.1&quot; viewBox=&quot;0 0 16 16&quot; width=&quot;16&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; d=&quot;M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z&quot;&gt;&lt;/path&gt;&lt;/svg&gt;&lt;/a&gt;Jhipster Nedir ve neden kullanalım&lt;/h2&gt;
-&lt;p&gt;Jhipster basit birşey aslında. Sadece bize popüler Java , frontend ve database teknolojileri modern proje şablonu oluşturan bir araç.
-Mesela Spring projesi kendiniz Jhipster olmadan yapmak isterseniz bunun database bağlantılarını kod içinde, properties dosyasında veya yml dosyalarında veya çok daha sofistike olarak ayrı bir config serverda tutabilirsiniz. Burada en modern ve esnek yöntem Spring cloud üstünde tutmaktır. Faydası ise kodu görenler sizin development, test veya production ortamında database şifrelerinizi görmemiş olur. &lt;/p&gt;
-&lt;p&gt;Gelelim Jhipster’a tekrar. Bu yapı medium veya farklı yerlerde anlatılıyor ancak çoğu bilgi birbiri ile uyumsuz makaleler arasında birinin kullandığını diğeri kullanmıyor veya fazladan birşey kullanıyor. Bu durumda okuyucu hangisi ayar veya araç zorunlu toparlamakta güçlük çekiyor. Yani ihtiyacımız olan eksiksiz ve fazlalıksız amacımıza uygun bir yapı kurmak. Gerisinde ise biz projemize göre business logic yani iş mantığı kodlayacağız yani asıl işimize odaklanacağız.&lt;/p&gt;
-&lt;p&gt;İşte Jhipster bize eksiksiz ve fazlalıksız bir “best practice” bir yapı sunabiliyor. Bunu yaparken CLI (command line interface) yani komut satırında basit soru veya cevaplarla bize opsiyon sunuyor.&lt;/p&gt;
-&lt;p&gt;Şimdi kurulumu öyle kendi resmi faydasındaki komutları tekrarlayarak yapmayacağım. Hangi yöntemi neden seçtik yazacağım:&lt;/p&gt;
+              </content:encoded></item><item><title><![CDATA[JHipster — a Spring best-practice project template]]></title><description><![CDATA[Spring Cloud and microservice project]]></description><link>https://yusufunlu.github.io/blog/Jhipster/</link><guid isPermaLink="false">https://yusufunlu.github.io/blog/Jhipster/</guid><pubDate>Thu, 27 Aug 2020 00:00:00 GMT</pubDate><content:encoded>&lt;h2 id=&quot;what-is-jhipster-and-why-use-it&quot;&gt;&lt;a href=&quot;#what-is-jhipster-and-why-use-it&quot; aria-hidden class=&quot;anchor&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; height=&quot;16&quot; version=&quot;1.1&quot; viewBox=&quot;0 0 16 16&quot; width=&quot;16&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; d=&quot;M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z&quot;&gt;&lt;/path&gt;&lt;/svg&gt;&lt;/a&gt;What is JHipster and why use it&lt;/h2&gt;
+&lt;p&gt;JHipster is actually a simple thing. It’s a tool that generates a modern project template using popular Java, frontend, and database technologies.&lt;/p&gt;
+&lt;p&gt;For example, if you wanted to build a Spring project without JHipster, you could keep your database credentials inside the code, in a &lt;code class=&quot;language-text&quot;&gt;.properties&lt;/code&gt; file, in a &lt;code class=&quot;language-text&quot;&gt;.yml&lt;/code&gt; file, or — more sophisticated — on a separate config server. The most modern and flexible option here is to hold them in Spring Cloud. The benefit: people who see the code never see your dev, test, or production database passwords.&lt;/p&gt;
+&lt;p&gt;Back to JHipster. The subject is covered on Medium and elsewhere, but the information is inconsistent — one article uses one setup, another uses something else or adds something extra. The reader is left guessing which settings or tools are actually required. What we need is a lean, complete template that fits our goal, so we can focus on business logic in our own code.&lt;/p&gt;
+&lt;p&gt;That is what JHipster gives you — a “best-practice” scaffold that is neither over- nor underspecified. It does this with a CLI that asks simple questions and offers options.&lt;/p&gt;
+&lt;p&gt;I won’t repeat the install steps from the official docs. I’ll just note which option I chose and why:&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;Jhipster online : internetten bir arayüzle projenizi oluşturup onu gitlab veya githuba atıyor. Ben bunu seçmezdim çünkü bu tarz arayüzler çok sık değiiyor. Geliştirme tecrübesi değil de arayüz tecrübesi veriyor ki bir değişiklik veya problem olması durumunda arayüzün el verdiği kadar yapabilirim. &lt;/li&gt;
-&lt;li&gt;En popüler yöntem: npm ile generator-jhipster yüklenir bu komut satırından çalıştırılır. Basitçe şöyle çalışıyor.  Npm nodejs paketlerini yöneten bir araç olduğunu biliyoruz. Bu paketler gelip bilgisayarın ana node&lt;em&gt;modules klasörü veya projenin node&lt;/em&gt;modules klasörü altında tutuluyor. Burada ana node_modules klasöründe bazı node paketlerini &lt;/li&gt;
-&lt;li&gt;Yarn ile node paketi yükleme : üsttekinin aynısı sadece node paketlerini npm değil de yarn ile yüklüyor. Yarn ile Npm arasında birkaç fark var. Npm ile yüklerseniz node_modules klasörü çok büyüyebiliyor. Nasıl yapıyor ayrıntılı bilmiyorum ama bunu özellikle geliştirmiş facebook Yarn ekibi.  Son uyarım da npm ile yarn aynı anda kullanılmamalı bir proje için paketleri yarn ile yükledi iseniz daha sonra npm ile sakın yüklemeyin uyumsuzluk problemi olabilir.&lt;/li&gt;
-&lt;li&gt;Son yöntem de docker container: yani JHipster generator içeren bir docker container çalıştırırsınız ve bu docker içine girdiğinizde bir JHipster generator  vardır. Bu sayede projeyi docker container içinde &lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;JHipster Online&lt;/strong&gt; — a web UI generates the project and pushes it to GitLab or GitHub. I wouldn’t choose this, because UIs like this change frequently. It gives you UI experience, not development experience — and if something breaks you can only do what the UI allows.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The most popular option — npm:&lt;/strong&gt; install &lt;code class=&quot;language-text&quot;&gt;generator-jhipster&lt;/code&gt; with npm and run it from the command line. We know npm manages Node.js packages; they end up either in a global &lt;code class=&quot;language-text&quot;&gt;node_modules&lt;/code&gt; folder on the machine or in the project’s own &lt;code class=&quot;language-text&quot;&gt;node_modules&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Yarn to install Node packages&lt;/strong&gt; — same as the npm path, but installing with Yarn instead. There are a few differences between Yarn and npm. Installing with npm can grow &lt;code class=&quot;language-text&quot;&gt;node_modules&lt;/code&gt; quite large. I don’t know the implementation details of how Yarn improves on this, but Facebook’s Yarn team specifically worked on it. One last warning — don’t mix npm and Yarn for a single project. If you installed packages with Yarn, don’t later run &lt;code class=&quot;language-text&quot;&gt;npm install&lt;/code&gt;; you’ll hit compatibility issues.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Docker container&lt;/strong&gt; — run a Docker image that contains the JHipster generator, step inside the container, and use the generator from there. This way the project is generated inside a Docker container.&lt;/li&gt;
 &lt;/ol&gt;
                 &lt;div style=&quot;margin-top=55px; font-style: italic;&quot;&gt;(This is an article posted to my blog at overreacted.io. You can read it online by &lt;a href=&quot;https://yusufunlu.github.io/blog/Jhipster/&quot;&gt;clicking here&lt;/a&gt;.)&lt;/div&gt;
               </content:encoded></item><item><title><![CDATA[What is Hadoop?]]></title><description><![CDATA[Core and optional components of Hadoop and their functions]]></description><link>https://yusufunlu.github.io/blog/What is Hadoop and it&apos;s Components/</link><guid isPermaLink="false">https://yusufunlu.github.io/blog/What is Hadoop and it&apos;s Components/</guid><pubDate>Sat, 25 Jul 2020 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;Hadoop is an open-source software framework that provides distributed storage and processing for massive datasets across computer clusters.&lt;/p&gt;
@@ -1457,28 +1532,28 @@ While still used by Hive and Pig, it’s often avoided today due to its batch-or
 &lt;hr&gt;
 &lt;p&gt;Let me know if you’d like help turning this into a fully styled Markdown blog post with navigation, images, or side notes for readers.&lt;/p&gt;
                 &lt;div style=&quot;margin-top=55px; font-style: italic;&quot;&gt;(This is an article posted to my blog at overreacted.io. You can read it online by &lt;a href=&quot;https://yusufunlu.github.io/blog/What is Hadoop and it&apos;s Components/&quot;&gt;clicking here&lt;/a&gt;.)&lt;/div&gt;
-              </content:encoded></item><item><title><![CDATA[Neo4J Graph Db nedir ve Spring ile örnek]]></title><description><![CDATA[Neo4J Graph Db nedir ve Spring ile örnek]]></description><link>https://yusufunlu.github.io/blog/Neo4J Graph Db/</link><guid isPermaLink="false">https://yusufunlu.github.io/blog/Neo4J Graph Db/</guid><pubDate>Mon, 15 Jun 2020 00:00:00 GMT</pubDate><content:encoded>&lt;h2 id=&quot;graph-database-nedir&quot;&gt;&lt;a href=&quot;#graph-database-nedir&quot; aria-hidden class=&quot;anchor&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; height=&quot;16&quot; version=&quot;1.1&quot; viewBox=&quot;0 0 16 16&quot; width=&quot;16&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; d=&quot;M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z&quot;&gt;&lt;/path&gt;&lt;/svg&gt;&lt;/a&gt;Graph Database Nedir&lt;/h2&gt;
-&lt;p&gt;Graph veritablanları daha çok ilişki ve bağlantı odaklı veritabanlarıdır. Odakları burasıdır ve verilerin birbiri ile ilişkisi konusunda bize daha çok özellik(feature) sunarlar.  Graph veri yapısı kullanarak bunları bize sağlarlar. Genelde node ve edge 2 temel yapı üzerine kuruldur. Nodelar temel veri için iken edge’ler ise ilişkiler içindir. Graph veritabanları NoSql’dir ve Rdbms yani Sql(teoride yanlış bir kelime) tabanlı veritabanlarının problemlerini aşmak için oluşturuldu. Çünkü isminden (relational database management system - ilişkisel veritabanı yönetim sistemi) anlaşılacağı gibi onlarda da ilişkiler vardır.  Bazı graph db’ler relational engine yani ilişki motoru ve graph veri tutarken bazıları da key-value ve dokuman odaklıdır. Mesela OrientDB dokuman odaklı bir graph database’dir. Graph odaklı olanlarda bir döküman diğerine pointer içerir ki buna da edge denir, aslında ilişkidir bu pointer. Bu sayede retrieve yani veri getirme operasyonu hızlandırır.
-Graph databaselerden veri çekmek için SQL kullanılamaz. Bu işi görecek farklı query(sorgulama) dilleri vardır ama hiçbiri SQL’de olduğu tek bir standart hale gelememiştir. Bazıları : Gremlin, SPARQL ve Cypher. &lt;/p&gt;
+              </content:encoded></item><item><title><![CDATA[What is Neo4J Graph DB, with a Spring example]]></title><description><![CDATA[What is Neo4J Graph DB, with a Spring example]]></description><link>https://yusufunlu.github.io/blog/Neo4J Graph Db/</link><guid isPermaLink="false">https://yusufunlu.github.io/blog/Neo4J Graph Db/</guid><pubDate>Mon, 15 Jun 2020 00:00:00 GMT</pubDate><content:encoded>&lt;h2 id=&quot;what-is-a-graph-database&quot;&gt;&lt;a href=&quot;#what-is-a-graph-database&quot; aria-hidden class=&quot;anchor&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; height=&quot;16&quot; version=&quot;1.1&quot; viewBox=&quot;0 0 16 16&quot; width=&quot;16&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; d=&quot;M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z&quot;&gt;&lt;/path&gt;&lt;/svg&gt;&lt;/a&gt;What is a graph database&lt;/h2&gt;
+&lt;p&gt;Graph databases are relationship- and connection-oriented. That focus is the point — they give us more features for how data relates to other data. They do this using a graph data structure, generally built on two primitives: &lt;strong&gt;nodes&lt;/strong&gt; and &lt;strong&gt;edges&lt;/strong&gt;. Nodes carry the data, edges carry the relationships. Graph databases are a NoSQL family, built to work around the problems of RDBMS — that is, SQL-based (technically a misnomer) systems. As the name suggests (&lt;em&gt;relational database management system&lt;/em&gt;), RDBMS does have relationships too. Some graph databases use a relational engine underneath and store graph data on top; others are key-value or document oriented. OrientDB, for example, is a document-oriented graph database. In graph-oriented ones, one document contains a pointer to another, and that pointer is called an edge — the pointer &lt;em&gt;is&lt;/em&gt; the relationship. This is what makes retrieve operations fast.&lt;/p&gt;
+&lt;p&gt;You cannot use SQL to query a graph database. Different query languages exist for this, but none has become the single standard that SQL is. Some examples: Gremlin, SPARQL, and Cypher.&lt;/p&gt;
 &lt;p&gt;coming soon…&lt;/p&gt;
                 &lt;div style=&quot;margin-top=55px; font-style: italic;&quot;&gt;(This is an article posted to my blog at overreacted.io. You can read it online by &lt;a href=&quot;https://yusufunlu.github.io/blog/Neo4J Graph Db/&quot;&gt;clicking here&lt;/a&gt;.)&lt;/div&gt;
-              </content:encoded></item><item><title><![CDATA[Spring Security Architecture]]></title><description><![CDATA[Authentication and Authorization(Access Control)]]></description><link>https://yusufunlu.github.io/blog/Spring Security Architecture/</link><guid isPermaLink="false">https://yusufunlu.github.io/blog/Spring Security Architecture/</guid><pubDate>Sat, 25 Apr 2020 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;Bu yazı &lt;a href=&quot;https://spring.io/guides/topicals/spring-security-architecture&quot; target=&quot;_blank&quot; rel=&quot;nofollow noopener noreferrer&quot;&gt;https://spring.io/guides/topicals/spring-security-architecture&lt;/a&gt; adresindeki referans dökümandan yararlanacarak oluşturulmuştur.
-Uygulama güvenliği birkaç bağımsız problemle ilgilidir. Bunlar : Authentication(kim?) ve authorization (neye iznin var?). Bu iki kelime birbirine benzediği için authorization yerine access control da kullanılır bazen.&lt;/p&gt;
+              </content:encoded></item><item><title><![CDATA[Spring Security Architecture]]></title><description><![CDATA[Authentication and Authorization (Access Control)]]></description><link>https://yusufunlu.github.io/blog/Spring Security Architecture/</link><guid isPermaLink="false">https://yusufunlu.github.io/blog/Spring Security Architecture/</guid><pubDate>Sat, 25 Apr 2020 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;Based on the Spring reference document at &lt;a href=&quot;https://spring.io/guides/topicals/spring-security-architecture&quot; target=&quot;_blank&quot; rel=&quot;nofollow noopener noreferrer&quot;&gt;https://spring.io/guides/topicals/spring-security-architecture&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Application security has a few independent concerns: &lt;strong&gt;authentication&lt;/strong&gt; (who are you?) and &lt;strong&gt;authorization&lt;/strong&gt; (what are you allowed to do?). Because the two words look so similar, &lt;em&gt;access control&lt;/em&gt; is sometimes used in place of &lt;em&gt;authorization&lt;/em&gt;.&lt;/p&gt;
 &lt;h2 id=&quot;authentication&quot;&gt;&lt;a href=&quot;#authentication&quot; aria-hidden class=&quot;anchor&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; height=&quot;16&quot; version=&quot;1.1&quot; viewBox=&quot;0 0 16 16&quot; width=&quot;16&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; d=&quot;M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z&quot;&gt;&lt;/path&gt;&lt;/svg&gt;&lt;/a&gt;Authentication&lt;/h2&gt;
-&lt;p&gt;Authentication için ana strateji arayüzü AuthenticationManager interface’idir.&lt;/p&gt;
+&lt;p&gt;The core strategy interface for authentication is &lt;code class=&quot;language-text&quot;&gt;AuthenticationManager&lt;/code&gt;:&lt;/p&gt;
 &lt;div class=&quot;gatsby-highlight&quot; data-language=&quot;jsx&quot;&gt;&lt;pre class=&quot;language-jsx&quot;&gt;&lt;code class=&quot;language-jsx&quot;&gt;&lt;span class=&quot;token keyword&quot;&gt;public&lt;/span&gt; &lt;span class=&quot;token keyword&quot;&gt;interface&lt;/span&gt; &lt;span class=&quot;token class-name&quot;&gt;AuthenticationManager&lt;/span&gt; &lt;span class=&quot;token punctuation&quot;&gt;{&lt;/span&gt;
 
   Authentication &lt;span class=&quot;token function&quot;&gt;authenticate&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;(&lt;/span&gt;Authentication authentication&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;
     throws AuthenticationException&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
 &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-&lt;p&gt;&lt;strong&gt;AuthenticationManager&lt;/strong&gt; &lt;strong&gt;authenticate&lt;/strong&gt; ile 3 şey yapar&lt;/p&gt;
+&lt;p&gt;&lt;code class=&quot;language-text&quot;&gt;AuthenticationManager.authenticate&lt;/code&gt; does one of three things:&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;Eğer inputlar valid ise bir &lt;strong&gt;Authentication&lt;/strong&gt; nesnesi döner. &lt;strong&gt;authenticated=true&lt;/strong&gt; olarak.&lt;/li&gt;
-&lt;li&gt;Eğer inputlar invalid ise &lt;strong&gt;AuthenticationException&lt;/strong&gt; fırlatır.&lt;/li&gt;
-&lt;li&gt;Girdiler valid olduğuna emin olamazsa &lt;strong&gt;null&lt;/strong&gt; döner.&lt;/li&gt;
+&lt;li&gt;Returns an &lt;code class=&quot;language-text&quot;&gt;Authentication&lt;/code&gt; with &lt;code class=&quot;language-text&quot;&gt;authenticated=true&lt;/code&gt; if the input is valid.&lt;/li&gt;
+&lt;li&gt;Throws &lt;code class=&quot;language-text&quot;&gt;AuthenticationException&lt;/code&gt; if the input is invalid.&lt;/li&gt;
+&lt;li&gt;Returns &lt;code class=&quot;language-text&quot;&gt;null&lt;/code&gt; if it cannot decide.&lt;/li&gt;
 &lt;/ul&gt;
-&lt;p&gt;&lt;strong&gt;AuthenticationException&lt;/strong&gt; bir runtime exception’dır. Bu exception’ı siz handle etmeseniz bile HTTP 401 dönecektir, &lt;strong&gt;WWW-Authenticate&lt;/strong&gt; ile veya değil.&lt;/p&gt;
-&lt;p&gt;AuthenticationManager’ın en çok kullanılan implementation’u ProviderManager’dır. ProviderManager da sorumluluğu AuthenticationProvider instance’larına dağıtır. Her AuthenticationProvider biraz AuthenticationManager gibidir. &lt;/p&gt;
+&lt;p&gt;&lt;code class=&quot;language-text&quot;&gt;AuthenticationException&lt;/code&gt; is a runtime exception. Even if you don’t handle it, you’ll still get an HTTP 401 response — with or without &lt;code class=&quot;language-text&quot;&gt;WWW-Authenticate&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;The most common implementation of &lt;code class=&quot;language-text&quot;&gt;AuthenticationManager&lt;/code&gt; is &lt;code class=&quot;language-text&quot;&gt;ProviderManager&lt;/code&gt;. &lt;code class=&quot;language-text&quot;&gt;ProviderManager&lt;/code&gt; delegates to a chain of &lt;code class=&quot;language-text&quot;&gt;AuthenticationProvider&lt;/code&gt; instances. Each &lt;code class=&quot;language-text&quot;&gt;AuthenticationProvider&lt;/code&gt; is a bit like its own &lt;code class=&quot;language-text&quot;&gt;AuthenticationManager&lt;/code&gt;:&lt;/p&gt;
 &lt;div class=&quot;gatsby-highlight&quot; data-language=&quot;jsx&quot;&gt;&lt;pre class=&quot;language-jsx&quot;&gt;&lt;code class=&quot;language-jsx&quot;&gt;&lt;span class=&quot;token keyword&quot;&gt;public&lt;/span&gt; &lt;span class=&quot;token keyword&quot;&gt;interface&lt;/span&gt; &lt;span class=&quot;token class-name&quot;&gt;AuthenticationProvider&lt;/span&gt; &lt;span class=&quot;token punctuation&quot;&gt;{&lt;/span&gt;
 
 	Authentication &lt;span class=&quot;token function&quot;&gt;authenticate&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;(&lt;/span&gt;Authentication authentication&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;
@@ -1487,8 +1562,8 @@ Uygulama güvenliği birkaç bağımsız problemle ilgilidir. Bunlar : Authentic
 	boolean &lt;span class=&quot;token function&quot;&gt;supports&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;(&lt;/span&gt;Class&lt;span class=&quot;token operator&quot;&gt;&amp;lt;&lt;/span&gt;&lt;span class=&quot;token operator&quot;&gt;?&lt;/span&gt;&lt;span class=&quot;token operator&quot;&gt;&gt;&lt;/span&gt; authentication&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
 
 &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-&lt;p&gt;&lt;strong&gt;supports()&lt;/strong&gt; methodu &lt;strong&gt;authenticate()&lt;/strong&gt; methoduna geçecek bir paremetreyi destekleyip desteklemediğini anlamak için kullanılır.
-&lt;strong&gt;ProviderManager&lt;/strong&gt; AuthenticationProviders zincirini kullanarak farklı auth mekanizmalarını destekleyebilir.&lt;/p&gt;
+&lt;p&gt;The &lt;code class=&quot;language-text&quot;&gt;supports()&lt;/code&gt; method says whether this provider can handle the kind of &lt;code class=&quot;language-text&quot;&gt;Authentication&lt;/code&gt; that will be passed to &lt;code class=&quot;language-text&quot;&gt;authenticate()&lt;/code&gt;.
+&lt;code class=&quot;language-text&quot;&gt;ProviderManager&lt;/code&gt; can support several auth mechanisms by chaining providers together.&lt;/p&gt;
 &lt;p&gt;
   &lt;a
     class=&quot;gatsby-resp-image-link&quot;
@@ -1509,7 +1584,7 @@ Uygulama güvenliği birkaç bağımsız problemle ilgilidir. Bunlar : Authentic
       &lt;img
         class=&quot;gatsby-resp-image-image&quot;
         style=&quot;width: 100%; height: 100%; margin: 0; vertical-align: middle; position: absolute; top: 0; left: 0; box-shadow: inset 0px 0px 0px 400px white;&quot;
-        alt=&quot;ProviderManager isteğe bağlı olarak başka bir ProviderManager parent&apos;a sahip olabilir&quot;
+        alt=&quot;A ProviderManager can optionally have another ProviderManager as a parent&quot;
         title=&quot;&quot;
         src=&quot;https://yusufunlu.github.io/blog/blog/static/19992a59bb9ffbc0b14ed45613139986/fcda8/ProviderManager.png&quot;
         srcset=&quot;/blog/static/19992a59bb9ffbc0b14ed45613139986/12f09/ProviderManager.png 148w,
@@ -1525,12 +1600,12 @@ Uygulama güvenliği birkaç bağımsız problemle ilgilidir. Bunlar : Authentic
   
   &lt;/a&gt;
     &lt;/p&gt;
-&lt;p&gt;ProviderManager isteğe bağlı olarak başka bir ProviderManager parent’a sahip olabilir. Eğer &lt;strong&gt;AuthenticationProviders&lt;/strong&gt; null parent’a düşer bu istek.
-Uygulamamız &lt;strong&gt;/api/&lt;/strong&gt; path’ine göre farklı logic resource gruplardan oluşabilir. Her grup kendi dedicated &lt;strong&gt;AuthenticationManager&lt;/strong&gt; ‘ına yani &lt;strong&gt;ProviderManager&lt;/strong&gt;‘a sahiptir. Bunlar da ortak bir parent’a sahiptir ve buna global denir. Tüm provider’lar buraya düşer.&lt;/p&gt;
+&lt;p&gt;A &lt;code class=&quot;language-text&quot;&gt;ProviderManager&lt;/code&gt; can optionally have another &lt;code class=&quot;language-text&quot;&gt;ProviderManager&lt;/code&gt; as its parent. If none of its own providers can authenticate the request, the request falls through to the parent.
+An application might have logical resource groups, e.g. under &lt;code class=&quot;language-text&quot;&gt;/api/&lt;/code&gt;. Each group has its own dedicated &lt;code class=&quot;language-text&quot;&gt;AuthenticationManager&lt;/code&gt; (i.e. &lt;code class=&quot;language-text&quot;&gt;ProviderManager&lt;/code&gt;), and they can share a common parent — often called the global manager. Anything the children don’t handle falls through to it.&lt;/p&gt;
 &lt;h2 id=&quot;customizing-authentication-managers&quot;&gt;&lt;a href=&quot;#customizing-authentication-managers&quot; aria-hidden class=&quot;anchor&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; height=&quot;16&quot; version=&quot;1.1&quot; viewBox=&quot;0 0 16 16&quot; width=&quot;16&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; d=&quot;M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z&quot;&gt;&lt;/path&gt;&lt;/svg&gt;&lt;/a&gt;Customizing Authentication Managers&lt;/h2&gt;
-&lt;p&gt;Spring Security, bize temel authentication manager özelliklerini ayarlamamız için bazı helper class’lar verir. Bunlardan en çok kullanılanı &lt;strong&gt;AuthenticationManagerBuilder&lt;/strong&gt;. Bu class bize in-memory, JDBC ya da LDAP kullanıcı detayları ya da custom UserDetailsService için kolaylık sağlar.&lt;/p&gt;
+&lt;p&gt;Spring Security ships helper classes for setting up basic authentication-manager features. The most common is &lt;code class=&quot;language-text&quot;&gt;AuthenticationManagerBuilder&lt;/code&gt;. It makes it easy to configure in-memory, JDBC, or LDAP user details — or a custom &lt;code class=&quot;language-text&quot;&gt;UserDetailsService&lt;/code&gt;.&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;Aşağıda global &lt;strong&gt;AuthenticationManager&lt;/strong&gt; ayarlamak için örnek kodlar vardır. Aşağıdaki &lt;strong&gt;initialize&lt;/strong&gt; ve &lt;strong&gt;Autowired&lt;/strong&gt; olduğundan global AuthenticationManager configure eder.&lt;/li&gt;
+&lt;li&gt;The snippet below configures the &lt;strong&gt;global&lt;/strong&gt; &lt;code class=&quot;language-text&quot;&gt;AuthenticationManager&lt;/code&gt;. Because the &lt;code class=&quot;language-text&quot;&gt;initialize&lt;/code&gt; method is &lt;code class=&quot;language-text&quot;&gt;@Autowired&lt;/code&gt;, it configures the global manager.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;div class=&quot;gatsby-highlight&quot; data-language=&quot;jsx&quot;&gt;&lt;pre class=&quot;language-jsx&quot;&gt;&lt;code class=&quot;language-jsx&quot;&gt;@Configuration
 &lt;span class=&quot;token keyword&quot;&gt;public&lt;/span&gt; &lt;span class=&quot;token keyword&quot;&gt;class&lt;/span&gt; &lt;span class=&quot;token class-name&quot;&gt;ApplicationSecurity&lt;/span&gt; &lt;span class=&quot;token keyword&quot;&gt;extends&lt;/span&gt; &lt;span class=&quot;token class-name&quot;&gt;WebSecurityConfigurerAdapter&lt;/span&gt; &lt;span class=&quot;token punctuation&quot;&gt;{&lt;/span&gt;
@@ -1544,7 +1619,7 @@ Uygulamamız &lt;strong&gt;/api/&lt;/strong&gt; path’ine göre farklı logic r
   &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;
 &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
 &lt;ul&gt;
-&lt;li&gt;Aşağıdaki kodlar da &lt;strong&gt;Override&lt;/strong&gt; ile &lt;strong&gt;configure&lt;/strong&gt; methodunu kullandığından yalnızca local &lt;strong&gt;AuthenticationManager&lt;/strong&gt; build eder.&lt;/li&gt;
+&lt;li&gt;The snippet below builds a &lt;strong&gt;local&lt;/strong&gt; &lt;code class=&quot;language-text&quot;&gt;AuthenticationManager&lt;/code&gt; instead, because &lt;code class=&quot;language-text&quot;&gt;configure&lt;/code&gt; is used as an &lt;code class=&quot;language-text&quot;&gt;@Override&lt;/code&gt;:&lt;/li&gt;
 &lt;/ul&gt;
 &lt;div class=&quot;gatsby-highlight&quot; data-language=&quot;jsx&quot;&gt;&lt;pre class=&quot;language-jsx&quot;&gt;&lt;code class=&quot;language-jsx&quot;&gt;@Configuration
 &lt;span class=&quot;token keyword&quot;&gt;public&lt;/span&gt; &lt;span class=&quot;token keyword&quot;&gt;class&lt;/span&gt; &lt;span class=&quot;token class-name&quot;&gt;ApplicationSecurity&lt;/span&gt; &lt;span class=&quot;token keyword&quot;&gt;extends&lt;/span&gt; &lt;span class=&quot;token class-name&quot;&gt;WebSecurityConfigurerAdapter&lt;/span&gt; &lt;span class=&quot;token punctuation&quot;&gt;{&lt;/span&gt;
@@ -1560,11 +1635,11 @@ Uygulamamız &lt;strong&gt;/api/&lt;/strong&gt; path’ine göre farklı logic r
       &lt;span class=&quot;token punctuation&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;token function&quot;&gt;password&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;token string&quot;&gt;&quot;secret&quot;&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;token function&quot;&gt;roles&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;token string&quot;&gt;&quot;USER&quot;&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
   &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;
 &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-&lt;p&gt;Spring boot bize tek kullanıcı için bir &lt;strong&gt;AuthenticationManager&lt;/strong&gt; bizim için hazır getirir. Ta ki AuthenticationManager’ınızı implement edene kadar.  &lt;/p&gt;
+&lt;p&gt;Spring Boot gives you a ready-made single-user &lt;code class=&quot;language-text&quot;&gt;AuthenticationManager&lt;/code&gt; out of the box — until you implement your own.&lt;/p&gt;
 &lt;h2 id=&quot;authorization-or-access-control&quot;&gt;&lt;a href=&quot;#authorization-or-access-control&quot; aria-hidden class=&quot;anchor&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; height=&quot;16&quot; version=&quot;1.1&quot; viewBox=&quot;0 0 16 16&quot; width=&quot;16&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; d=&quot;M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z&quot;&gt;&lt;/path&gt;&lt;/svg&gt;&lt;/a&gt;Authorization or Access Control&lt;/h2&gt;
 &lt;ul&gt;
-&lt;li&gt;authentication tamamlanınca authorization’a geçebiliriz. Buradaki temel strateji &lt;strong&gt;AccessDecisionManager&lt;/strong&gt; dir. Aynen &lt;strong&gt;ProviderManager&lt;/strong&gt;‘ın &lt;strong&gt;AuthenticationProviders&lt;/strong&gt; zincirine(chain) sorumluluğu verilmesi gibi burada da sorumluluk &lt;strong&gt;AccessDecisionVoter&lt;/strong&gt; zincirine verilir.  Burada 3 tip implementasyon vardır.
-&lt;strong&gt;AccessDecisionVoter&lt;/strong&gt; principal’ı temsil eden &lt;strong&gt;Authentication&lt;/strong&gt;‘a ve &lt;strong&gt;ConfigAttributes&lt;/strong&gt; ile tanımlanan secure &lt;strong&gt;Object&lt;/strong&gt;‘a ihtiyaç duyar. &lt;/li&gt;
+&lt;li&gt;Once authentication is done, we move to authorization. The core strategy here is &lt;code class=&quot;language-text&quot;&gt;AccessDecisionManager&lt;/code&gt;. Just like &lt;code class=&quot;language-text&quot;&gt;ProviderManager&lt;/code&gt; delegates to a chain of &lt;code class=&quot;language-text&quot;&gt;AuthenticationProviders&lt;/code&gt;, &lt;code class=&quot;language-text&quot;&gt;AccessDecisionManager&lt;/code&gt; delegates to a chain of &lt;code class=&quot;language-text&quot;&gt;AccessDecisionVoter&lt;/code&gt; instances. There are three built-in implementations.
+&lt;code class=&quot;language-text&quot;&gt;AccessDecisionVoter&lt;/code&gt; needs the &lt;code class=&quot;language-text&quot;&gt;Authentication&lt;/code&gt; (representing the principal) and a secure &lt;code class=&quot;language-text&quot;&gt;Object&lt;/code&gt; described by &lt;code class=&quot;language-text&quot;&gt;ConfigAttributes&lt;/code&gt;:&lt;/li&gt;
 &lt;/ul&gt;
 &lt;div class=&quot;gatsby-highlight&quot; data-language=&quot;jsx&quot;&gt;&lt;pre class=&quot;language-jsx&quot;&gt;&lt;code class=&quot;language-jsx&quot;&gt;boolean &lt;span class=&quot;token function&quot;&gt;supports&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;(&lt;/span&gt;ConfigAttribute attribute&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
 
@@ -1572,9 +1647,9 @@ boolean &lt;span class=&quot;token function&quot;&gt;supports&lt;/span&gt;&lt;sp
 
 int &lt;span class=&quot;token function&quot;&gt;vote&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;(&lt;/span&gt;Authentication authentication&lt;span class=&quot;token punctuation&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;token constant&quot;&gt;S&lt;/span&gt; object&lt;span class=&quot;token punctuation&quot;&gt;,&lt;/span&gt;
         Collection&lt;span class=&quot;token tag&quot;&gt;&lt;span class=&quot;token tag&quot;&gt;&lt;span class=&quot;token punctuation&quot;&gt;&amp;lt;&lt;/span&gt;&lt;span class=&quot;token class-name&quot;&gt;ConfigAttribute&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;token plain-text&quot;&gt; attributes);&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-&lt;p&gt;//todo buraya ekleme yapılacak&lt;/p&gt;
+&lt;p&gt;// todo: expand this section&lt;/p&gt;
 &lt;h2 id=&quot;web-security&quot;&gt;&lt;a href=&quot;#web-security&quot; aria-hidden class=&quot;anchor&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; height=&quot;16&quot; version=&quot;1.1&quot; viewBox=&quot;0 0 16 16&quot; width=&quot;16&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; d=&quot;M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z&quot;&gt;&lt;/path&gt;&lt;/svg&gt;&lt;/a&gt;Web Security&lt;/h2&gt;
-&lt;p&gt;Spring security web’de Servlet Filter’lara göre çalışır.
+&lt;p&gt;Spring Security on the web is built on top of Servlet filters.
 
   &lt;a
     class=&quot;gatsby-resp-image-link&quot;
@@ -1595,7 +1670,7 @@ int &lt;span class=&quot;token function&quot;&gt;vote&lt;/span&gt;&lt;span class
       &lt;img
         class=&quot;gatsby-resp-image-image&quot;
         style=&quot;width: 100%; height: 100%; margin: 0; vertical-align: middle; position: absolute; top: 0; left: 0; box-shadow: inset 0px 0px 0px 400px white;&quot;
-        alt=&quot;Bir web client request attığında container hangi filter ve servlet çalışacağına request URI&apos;ye göre karar verir.&quot;
+        alt=&quot;When a web client sends a request, the container decides which filter and servlet to run based on the request URI&quot;
         title=&quot;&quot;
         src=&quot;https://yusufunlu.github.io/blog/blog/static/0c63cd2617c6907c1b30ef37802886cd/fcda8/filters.png&quot;
         srcset=&quot;/blog/static/0c63cd2617c6907c1b30ef37802886cd/12f09/filters.png 148w,
@@ -1611,14 +1686,15 @@ int &lt;span class=&quot;token function&quot;&gt;vote&lt;/span&gt;&lt;span class
   
   &lt;/a&gt;
     
-Bir web client request attığında container hangi filter ve servlet çalışacağına request URI’ye göre karar verir. Çoğunlukla bir servlet request’i handle eder ama filter’lar sıralı bir zincir oluşturur. Bir filter kendisinden sonraki filteri devre dışı bırakabilir eğer requesti kendisi kullanmak isterse.  Ayrıca filtre request ve response objelerini değiştirebilir. Filtrelerin sırası önemlidir. Sıra 2 lekilde sağlanabilir. &lt;/p&gt;
+When a web client sends a request, the container decides which filter and servlet to run based on the request URI. In most cases a servlet handles the request, but filters form an ordered chain. A filter can short-circuit the rest of the chain if it wants to handle the request itself, and it can modify the request and response objects. Filter order matters. Order can be set in two ways:&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;Filter’in &lt;strong&gt;@Beans&lt;/strong&gt;‘i &lt;strong&gt;@Order&lt;/strong&gt; alabilir veya &lt;strong&gt;Ordered&lt;/strong&gt;‘ı implement eder.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;FilterRegistrationBean **‘ın bir parçası olarak.
-Bazı hazır filtreler hangi sırada olduğunu kendisi belirlemek ister. Mesela **SessionRepositoryFilter ** önlerde olmak ister ama kendinden öncekileri zorlamaz.
-Spring Security yalnız tek bir filtre olarak yüklenir ve bunun tipi de **FilterChainProxy&lt;/strong&gt;‘dir .
-Spring Boot uygulamarında security filter &lt;strong&gt;ApplicationContext&lt;/strong&gt; içinde bir &lt;strong&gt;@Bean&lt;/strong&gt; olarak çalışır ve bu filter her requeste uygulanır. Bu filtrenin sırası &lt;strong&gt;SecurityProperties.DEFAULT&lt;em&gt;FILTER&lt;/em&gt;ORDER&lt;/strong&gt; ile belirlenir.
-
+&lt;li&gt;The filter’s &lt;code class=&quot;language-text&quot;&gt;@Bean&lt;/code&gt; can be annotated with &lt;code class=&quot;language-text&quot;&gt;@Order&lt;/code&gt; or implement &lt;code class=&quot;language-text&quot;&gt;Ordered&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;Or as part of a &lt;code class=&quot;language-text&quot;&gt;FilterRegistrationBean&lt;/code&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Some built-in filters want to decide their own order. For example, &lt;code class=&quot;language-text&quot;&gt;SessionRepositoryFilter&lt;/code&gt; wants to be near the front but doesn’t force earlier filters out of its way.
+Spring Security itself is installed as a single filter whose type is &lt;code class=&quot;language-text&quot;&gt;FilterChainProxy&lt;/code&gt;.
+In a Spring Boot application, the security filter is registered as an &lt;code class=&quot;language-text&quot;&gt;@Bean&lt;/code&gt; in the &lt;code class=&quot;language-text&quot;&gt;ApplicationContext&lt;/code&gt; and applies to every request. Its order is set by &lt;code class=&quot;language-text&quot;&gt;SecurityProperties.DEFAULT_FILTER_ORDER&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;
   &lt;a
     class=&quot;gatsby-resp-image-link&quot;
     href=&quot;https://yusufunlu.github.io/blog/blog/static/3f60f83afd640295241ce31d230f60e8/393aa/security-filters.png&quot;
@@ -1638,7 +1714,7 @@ Spring Boot uygulamarında security filter &lt;strong&gt;ApplicationContext&lt;/
       &lt;img
         class=&quot;gatsby-resp-image-image&quot;
         style=&quot;width: 100%; height: 100%; margin: 0; vertical-align: middle; position: absolute; top: 0; left: 0; box-shadow: inset 0px 0px 0px 400px white;&quot;
-        alt=&quot;FilterChainProxy &quot;
+        alt=&quot;FilterChainProxy&quot;
         title=&quot;&quot;
         src=&quot;https://yusufunlu.github.io/blog/blog/static/3f60f83afd640295241ce31d230f60e8/fcda8/security-filters.png&quot;
         srcset=&quot;/blog/static/3f60f83afd640295241ce31d230f60e8/12f09/security-filters.png 148w,
@@ -1653,11 +1729,10 @@ Spring Boot uygulamarında security filter &lt;strong&gt;ApplicationContext&lt;/
   &lt;/span&gt;
   
   &lt;/a&gt;
-    
-Yukarıdaki şekle bakınca farklı dursa da aslında bir fiziksel filter vardır.  Bu filtre &lt;strong&gt;FilterChainProxy ** içerir. FilterChainProxy  bir bean’dir ve içerdiği tüm filtreler de Servlet’ten gelen **Filter ** interface’ini implement eder.  Her birinin de zincirin gerisini veto etme hakkı vardır.
-Spring Security filter birden fazla filter zinciri içerebilir ve gelen request’i eşleşen ilk zincire gönderir.
-Aşağıda /foo/&lt;/strong&gt; adresine gelen request’i /** zincirine dağıtması gösteriliyor. Ama en önemlisi bir request’i yalnızca bir chain yakalıyor.&lt;/li&gt;
-&lt;/ul&gt;
+    &lt;/p&gt;
+&lt;p&gt;Looking at the diagram above, even though multiple filters appear, there is really only one physical filter. That filter is &lt;code class=&quot;language-text&quot;&gt;FilterChainProxy&lt;/code&gt;. &lt;code class=&quot;language-text&quot;&gt;FilterChainProxy&lt;/code&gt; is a bean, and every filter it contains implements the servlet &lt;code class=&quot;language-text&quot;&gt;Filter&lt;/code&gt; interface. Each of them can veto the rest of the chain.
+The Spring Security filter can contain more than one filter chain and dispatches each incoming request to the first chain that matches.
+The diagram below shows a request to &lt;code class=&quot;language-text&quot;&gt;/foo/**&lt;/code&gt; being dispatched to the &lt;code class=&quot;language-text&quot;&gt;/**&lt;/code&gt; chain — the important rule is that only one chain gets each request.&lt;/p&gt;
 &lt;p&gt;
   &lt;a
     class=&quot;gatsby-resp-image-link&quot;
@@ -1678,7 +1753,7 @@ Aşağıda /foo/&lt;/strong&gt; adresine gelen request’i /** zincirine dağıt
       &lt;img
         class=&quot;gatsby-resp-image-image&quot;
         style=&quot;width: 100%; height: 100%; margin: 0; vertical-align: middle; position: absolute; top: 0; left: 0; box-shadow: inset 0px 0px 0px 400px white;&quot;
-        alt=&quot;FilterChainProxy &quot;
+        alt=&quot;FilterChainProxy dispatch&quot;
         title=&quot;&quot;
         src=&quot;https://yusufunlu.github.io/blog/blog/static/95561c170de539398957b14db5d3318a/fcda8/security-filters-dispatch.png&quot;
         srcset=&quot;/blog/static/95561c170de539398957b14db5d3318a/12f09/security-filters-dispatch.png 148w,
@@ -1704,10 +1779,9 @@ Aşağıda /foo/&lt;/strong&gt; adresine gelen request’i /** zincirine dağıt
      &lt;span class=&quot;token operator&quot;&gt;...&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
   &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;
 &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-&lt;p&gt;Yukarıdaki örnekte gelen requesti basic auth filter’dan önce yakalamak için &lt;strong&gt;@Order&lt;/strong&gt; kullanılarak ondan daha düşük bir sıra verilmiştir .
-Diğer bir yöntem olarak da &lt;strong&gt;security.basic.enabled=false&lt;/strong&gt; yapılabilirdik. &lt;/p&gt;
-&lt;p&gt;Many applications have completely different access rules for one set of resources compared to another. For example an application that hosts a UI and a backing API might support cookie-based authentication with a redirect to a login page for the UI parts, and token-based authentication with a 401 response to unauthenticated requests for the API parts. Each set of resources has its own WebSecurityConfigurerAdapter with a unique order and a its own request matcher. If the matching rules overlap the earliest ordered filter chain will win.
-Çoğu uygulama farklı kaynaklara erişim için farklı kurallara sahiptir. Mesela bir UI backend cookie tabanlı authentication destekleyip login sayfasına yönlendirme yapmak isterken , API kısımları token temelli authentication http 401 response verebilir.  &lt;/p&gt;
+&lt;p&gt;In the example above, &lt;code class=&quot;language-text&quot;&gt;@Order&lt;/code&gt; is used to run this filter chain &lt;em&gt;before&lt;/em&gt; basic auth by giving it a lower order number.
+Another option would have been to set &lt;code class=&quot;language-text&quot;&gt;security.basic.enabled=false&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;Many applications have completely different access rules for one set of resources compared to another. For example, an application that hosts a UI and a backing API might support cookie-based authentication with a redirect to a login page for the UI parts, and token-based authentication with a 401 response to unauthenticated requests for the API parts. Each set of resources has its own &lt;code class=&quot;language-text&quot;&gt;WebSecurityConfigurerAdapter&lt;/code&gt; with a unique order and its own request matcher. If the matching rules overlap, the earliest-ordered filter chain wins.&lt;/p&gt;
 &lt;div class=&quot;gatsby-highlight&quot; data-language=&quot;jsx&quot;&gt;&lt;pre class=&quot;language-jsx&quot;&gt;&lt;code class=&quot;language-jsx&quot;&gt;@Configuration
 @&lt;span class=&quot;token function&quot;&gt;Order&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;(&lt;/span&gt;SecurityProperties&lt;span class=&quot;token punctuation&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;token constant&quot;&gt;BASIC_AUTH_ORDER&lt;/span&gt; &lt;span class=&quot;token operator&quot;&gt;-&lt;/span&gt; &lt;span class=&quot;token number&quot;&gt;10&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;
 &lt;span class=&quot;token keyword&quot;&gt;public&lt;/span&gt; &lt;span class=&quot;token keyword&quot;&gt;class&lt;/span&gt; &lt;span class=&quot;token class-name&quot;&gt;ApplicationConfigurerAdapter&lt;/span&gt; &lt;span class=&quot;token keyword&quot;&gt;extends&lt;/span&gt; &lt;span class=&quot;token class-name&quot;&gt;WebSecurityConfigurerAdapter&lt;/span&gt; &lt;span class=&quot;token punctuation&quot;&gt;{&lt;/span&gt;
@@ -1720,12 +1794,9 @@ Diğer bir yöntem olarak da &lt;strong&gt;security.basic.enabled=false&lt;/stro
         &lt;span class=&quot;token punctuation&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;token function&quot;&gt;anyRequest&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;token function&quot;&gt;isAuthenticated&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;;&lt;/span&gt;
   &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;
 &lt;span class=&quot;token punctuation&quot;&gt;}&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-&lt;p&gt;request matcher vs filter chain ?
-One of the easiest mistakes to make with configuring Spring Security is to forget that these matchers apply to different processes, one is a request matcher for the whole filter chain, and the other is only to choose the access rule to apply.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Request matcher vs filter chain:&lt;/strong&gt; one of the easiest mistakes when configuring Spring Security is forgetting that these matchers apply to different processes — one is a request matcher for the whole filter chain, and the other is only used to choose the access rule to apply.&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;Combining Application Security Rules with Actuator Rules
-Eğer projenizde endpoint’leri yönetmek için Spring Boot Actuator kullanıyorsanız, onlar da secure de olur ve bunlar için yeni bir filter chain tanımlanır. Bu filter chain’in order’ı yani sırası **ManagementServerProperties.BASIC&lt;em&gt;AUTH&lt;/em&gt;ORDER ** ile tanımlıdır ve sıra numarası **SecurityProperties **‘dan 5 düşüktür.
-Eğer defalt security rullarının actuator için de geçerli olmasını isterseniz actuator’e daha yüksek bir order verin.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Combining application security rules with actuator rules.&lt;/strong&gt; If you use Spring Boot Actuator to manage endpoints, those endpoints get secured too, with their own filter chain. Its order is given by &lt;code class=&quot;language-text&quot;&gt;ManagementServerProperties.BASIC_AUTH_ORDER&lt;/code&gt;, which is 5 lower than &lt;code class=&quot;language-text&quot;&gt;SecurityProperties&lt;/code&gt;. If you want your default security rules to apply to actuator endpoints as well, give actuator a higher order:&lt;/li&gt;
 &lt;/ul&gt;
 &lt;div class=&quot;gatsby-highlight&quot; data-language=&quot;jsx&quot;&gt;&lt;pre class=&quot;language-jsx&quot;&gt;&lt;code class=&quot;language-jsx&quot;&gt;@Configuration
 @&lt;span class=&quot;token function&quot;&gt;Order&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;(&lt;/span&gt;ManagementServerProperties&lt;span class=&quot;token punctuation&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;token constant&quot;&gt;BASIC_AUTH_ORDER&lt;/span&gt; &lt;span class=&quot;token operator&quot;&gt;+&lt;/span&gt; &lt;span class=&quot;token number&quot;&gt;1&lt;/span&gt;&lt;span class=&quot;token punctuation&quot;&gt;)&lt;/span&gt;

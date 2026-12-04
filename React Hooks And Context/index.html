@@ -40,7 +40,7 @@
         }
       }
     })
-  </script><link rel="preconnect" href="https://www.google-analytics.com"/><link rel="dns-prefetch" href="https://www.google-analytics.com"/><link rel="alternate" type="application/rss+xml" title="Yusuf Unlu&#x27;s Personal Blog RSS Feed" href="/blog/rss.xml"/><link rel="icon" href="/blog/favicon-32x32.png?v=8c19a894ebc3f54d282a8f2418cf5398" type="image/png"/><link rel="manifest" href="/blog/manifest.webmanifest" crossorigin="anonymous"/><link rel="apple-touch-icon" sizes="48x48" href="/blog/icons/icon-48x48.png?v=8c19a894ebc3f54d282a8f2418cf5398"/><link rel="apple-touch-icon" sizes="72x72" href="/blog/icons/icon-72x72.png?v=8c19a894ebc3f54d282a8f2418cf5398"/><link rel="apple-touch-icon" sizes="96x96" href="/blog/icons/icon-96x96.png?v=8c19a894ebc3f54d282a8f2418cf5398"/><link rel="apple-touch-icon" sizes="144x144" href="/blog/icons/icon-144x144.png?v=8c19a894ebc3f54d282a8f2418cf5398"/><link rel="apple-touch-icon" sizes="192x192" href="/blog/icons/icon-192x192.png?v=8c19a894ebc3f54d282a8f2418cf5398"/><link rel="apple-touch-icon" sizes="256x256" href="/blog/icons/icon-256x256.png?v=8c19a894ebc3f54d282a8f2418cf5398"/><link rel="apple-touch-icon" sizes="384x384" href="/blog/icons/icon-384x384.png?v=8c19a894ebc3f54d282a8f2418cf5398"/><link rel="apple-touch-icon" sizes="512x512" href="/blog/icons/icon-512x512.png?v=8c19a894ebc3f54d282a8f2418cf5398"/><title data-react-helmet="true">React Hooks And Context — yusufunlu</title><meta data-react-helmet="true" name="theme-color" content="#282c35"/><meta data-react-helmet="true" name="description" content="Over the Redux and React Hooks"/><meta data-react-helmet="true" property="og:url" content="https://yusufunlu.github.io/blog/React Hooks And Context/"/><meta data-react-helmet="true" property="og:title" content="React Hooks And Context"/><meta data-react-helmet="true" property="og:description" content="Over the Redux and React Hooks"/><meta data-react-helmet="true" name="twitter:card" content="summary"/><meta data-react-helmet="true" name="twitter:creator" content="@yufusunlu"/><meta data-react-helmet="true" name="twitter:title" content="React Hooks And Context"/><meta data-react-helmet="true" name="twitter:description" content="Over the Redux and React Hooks"/><link as="script" rel="preload" href="/blog/webpack-runtime-fd8653e514923b50e8c5.js"/><link as="script" rel="preload" href="/blog/framework-acd7498685eeb36e39da.js"/><link as="script" rel="preload" href="/blog/app-90fcddb04440131d2e2f.js"/><link as="script" rel="preload" href="/blog/styles-407fe62976dc5310c43e.js"/><link as="script" rel="preload" href="/blog/commons-fd656ff67f1eb106b3e6.js"/><link as="script" rel="preload" href="/blog/5eaaf8e019eaa07a0f5219912d6541cafdf4b7b7-67b9dbee34e5849c496a.js"/><link as="script" rel="preload" href="/blog/component---src-templates-blog-post-js-4e5dd19ea14ffd634f12.js"/><link as="fetch" rel="preload" href="/blog/page-data/React Hooks And Context/page-data.json" crossorigin="anonymous"/><link as="fetch" rel="preload" href="/blog/page-data/sq/d/336482444.json" crossorigin="anonymous"/><link as="fetch" rel="preload" href="/blog/page-data/app-data.json" crossorigin="anonymous"/></head><body class="light"><script>
+  </script><link rel="preconnect" href="https://www.google-analytics.com"/><link rel="dns-prefetch" href="https://www.google-analytics.com"/><link rel="alternate" type="application/rss+xml" title="Yusuf Unlu&#x27;s Personal Blog RSS Feed" href="/blog/rss.xml"/><link rel="icon" href="/blog/favicon-32x32.png?v=8c19a894ebc3f54d282a8f2418cf5398" type="image/png"/><link rel="manifest" href="/blog/manifest.webmanifest" crossorigin="anonymous"/><link rel="apple-touch-icon" sizes="48x48" href="/blog/icons/icon-48x48.png?v=8c19a894ebc3f54d282a8f2418cf5398"/><link rel="apple-touch-icon" sizes="72x72" href="/blog/icons/icon-72x72.png?v=8c19a894ebc3f54d282a8f2418cf5398"/><link rel="apple-touch-icon" sizes="96x96" href="/blog/icons/icon-96x96.png?v=8c19a894ebc3f54d282a8f2418cf5398"/><link rel="apple-touch-icon" sizes="144x144" href="/blog/icons/icon-144x144.png?v=8c19a894ebc3f54d282a8f2418cf5398"/><link rel="apple-touch-icon" sizes="192x192" href="/blog/icons/icon-192x192.png?v=8c19a894ebc3f54d282a8f2418cf5398"/><link rel="apple-touch-icon" sizes="256x256" href="/blog/icons/icon-256x256.png?v=8c19a894ebc3f54d282a8f2418cf5398"/><link rel="apple-touch-icon" sizes="384x384" href="/blog/icons/icon-384x384.png?v=8c19a894ebc3f54d282a8f2418cf5398"/><link rel="apple-touch-icon" sizes="512x512" href="/blog/icons/icon-512x512.png?v=8c19a894ebc3f54d282a8f2418cf5398"/><title data-react-helmet="true">React Hooks And Context — yusufunlu</title><meta data-react-helmet="true" name="theme-color" content="#282c35"/><meta data-react-helmet="true" name="description" content="Over Redux and React Hooks"/><meta data-react-helmet="true" property="og:url" content="https://yusufunlu.github.io/blog/React Hooks And Context/"/><meta data-react-helmet="true" property="og:title" content="React Hooks And Context"/><meta data-react-helmet="true" property="og:description" content="Over Redux and React Hooks"/><meta data-react-helmet="true" name="twitter:card" content="summary"/><meta data-react-helmet="true" name="twitter:creator" content="@yufusunlu"/><meta data-react-helmet="true" name="twitter:title" content="React Hooks And Context"/><meta data-react-helmet="true" name="twitter:description" content="Over Redux and React Hooks"/><link as="script" rel="preload" href="/blog/webpack-runtime-fd8653e514923b50e8c5.js"/><link as="script" rel="preload" href="/blog/framework-acd7498685eeb36e39da.js"/><link as="script" rel="preload" href="/blog/app-90fcddb04440131d2e2f.js"/><link as="script" rel="preload" href="/blog/styles-407fe62976dc5310c43e.js"/><link as="script" rel="preload" href="/blog/commons-fd656ff67f1eb106b3e6.js"/><link as="script" rel="preload" href="/blog/5eaaf8e019eaa07a0f5219912d6541cafdf4b7b7-67b9dbee34e5849c496a.js"/><link as="script" rel="preload" href="/blog/component---src-templates-blog-post-js-4e5dd19ea14ffd634f12.js"/><link as="fetch" rel="preload" href="/blog/page-data/React Hooks And Context/page-data.json" crossorigin="anonymous"/><link as="fetch" rel="preload" href="/blog/page-data/sq/d/336482444.json" crossorigin="anonymous"/><link as="fetch" rel="preload" href="/blog/page-data/app-data.json" crossorigin="anonymous"/></head><body class="light"><script>
               (function() {
                 window.__onThemeChange = function() {};
                 function setTheme(newTheme) {
@@ -69,17 +69,17 @@
 
                 setTheme(preferredTheme || (darkQuery.matches ? 'dark' : 'light'));
               })();
-            </script><div id="___gatsby"><div style="outline:none" tabindex="-1" id="gatsby-focus-wrapper"><div style="color:var(--textNormal);background:var(--bg);transition:color 0.2s ease-out, background 0.2s ease-out;min-height:100vh"><div style="margin-left:auto;margin-right:auto;max-width:42rem;padding:2.625rem 1.3125rem"><header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2.625rem"><h3 style="font-family:Montserrat, sans-serif;margin-top:0;margin-bottom:0;height:50px;line-height:2.625rem"><a style="box-shadow:none;text-decoration:none;color:rgb(255, 167, 196)" href="/blog/">yusufunlu</a></h3><div style="height:24px"></div></header><main><article><header><h1 style="color:var(--textTitle)">React Hooks And Context</h1><p style="font-size:0.83255rem;line-height:1.75rem;display:block;margin-bottom:1.75rem;margin-top:-1.4rem">May 6, 2021<!-- --> • ☕️ 4 min read</p></header><div><p>React hook kullanmanız için React dependancy en az 16.8 olmalıdır.
-Kendi hook’larımızı yazabileceğimiz gibi React bize hazır hook’lar da sunar. <strong>useState</strong>, <strong>useEffect</strong></p>
+            </script><div id="___gatsby"><div style="outline:none" tabindex="-1" id="gatsby-focus-wrapper"><div style="color:var(--textNormal);background:var(--bg);transition:color 0.2s ease-out, background 0.2s ease-out;min-height:100vh"><div style="margin-left:auto;margin-right:auto;max-width:42rem;padding:2.625rem 1.3125rem"><header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2.625rem"><h3 style="font-family:Montserrat, sans-serif;margin-top:0;margin-bottom:0;height:50px;line-height:2.625rem"><a style="box-shadow:none;text-decoration:none;color:rgb(255, 167, 196)" href="/blog/">yusufunlu</a></h3><div style="height:24px"></div></header><main><article><header><h1 style="color:var(--textTitle)">React Hooks And Context</h1><p style="font-size:0.83255rem;line-height:1.75rem;display:block;margin-bottom:1.75rem;margin-top:-1.4rem">May 6, 2021<!-- --> • ☕️ 4 min read</p></header><div><p>To use React hooks your React dependency must be at least 16.8.
+You can write your own hooks, and React also ships built-in ones: <strong>useState</strong>, <strong>useEffect</strong>, and more.</p>
 <ul>
-<li>Hooks döngüler ve if gibi koşullardan çağrılmamalı</li>
-<li>Hooks sadece function react component’lerden veya kendi yazdığımız hook’lardan çağrılmalı. Düz javascript kodlarından çağrılmamalı</li>
+<li>Hooks must not be called from loops or conditionals like <code class="language-text">if</code>.</li>
+<li>Hooks must only be called from React function components or from your own custom hooks. They must not be called from plain JavaScript.</li>
 </ul>
 <h2 id="usestate"><a href="#usestate" aria-hidden class="anchor"><svg aria-hidden="true" height="16" version="1.1" viewBox="0 0 16 16" width="16"><path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path></svg></a>useState</h2>
 <div class="gatsby-highlight" data-language="text"><pre class="language-text"><code class="language-text">import React, { useState } from &#39;react&#39;;
 
 function Example() {
-  // &quot;count&quot; diyeceğimiz yeni bir state değişkeni tanımlayın
+  // Declare a new state variable, which we&#39;ll call &quot;count&quot;
   const [count, setCount] = useState(0);
 
   return (
@@ -92,12 +92,12 @@ function Example() {
   );
 }</code></pre></div>
 <ul>
-<li><strong>useState</strong> bir hook’tur ve geriye bir çift döner. İlki oluşturulan state alanınının değeridir, ikincisi de bu state’i set etmek için gereken fonksiyondur. </li>
-<li>Hook’lardan önce function component’ler state’e sahip olamıyordu ama artık olabiliyor</li>
-<li>Artık react hook’ları kullanıyorsak react class component kullanmak zorunda değiliz.</li>
-<li>Artık function component ile her işi yapabildiğimize göre <strong>this</strong> de kullanamayız ve gerek de yoktur.</li>
+<li><strong>useState</strong> is a hook and returns a pair. The first value is the current state, the second is the function that sets it.</li>
+<li>Before hooks, function components could not have state; now they can.</li>
+<li>If we are using React hooks, we no longer need to use React class components.</li>
+<li>And since we can do everything with function components, we neither can nor need to use <code class="language-text">this</code>.</li>
 </ul>
-<p>Hook kullanmadan, class component ile yukarıdaki kodu şöyle yazabilirdik.</p>
+<p>Without hooks, in a class component, the code above would look like this:</p>
 <div class="gatsby-highlight" data-language="text"><pre class="language-text"><code class="language-text">class Example extends React.Component {
   constructor(props) {
     super(props);
@@ -118,19 +118,19 @@ function Example() {
   }
 }</code></pre></div>
 <ul>
-<li>this.state.count => count </li>
-<li>this.setState({ count: this.state.count + 1 }) => setCount(count + 1)</li>
+<li><code class="language-text">this.state.count</code> => <code class="language-text">count</code></li>
+<li><code class="language-text">this.setState({ count: this.state.count + 1 })</code> => <code class="language-text">setCount(count + 1)</code></li>
 </ul>
 <h2 id="useeffect"><a href="#useeffect" aria-hidden class="anchor"><svg aria-hidden="true" height="16" version="1.1" viewBox="0 0 16 16" width="16"><path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path></svg></a>useEffect</h2>
-<p>Mutasyonlar, abonelikler, zamanlayıcılar, loglama, ve diğer yan etkisi olan işlemler bir fonksiyon bileşenin render aşamasında bulunmazlar.</p>
+<p>Mutations, subscriptions, timers, logging, and other side effects do not belong in the render phase of a function component.</p>
 <div class="gatsby-highlight" data-language="text"><pre class="language-text"><code class="language-text">import React, { useState, useEffect } from &#39;react&#39;;
 
 function Example() {
   const [count, setCount] = useState(0);
 
-  // componentDidMount ve componentDidUpdate kullanımına benzer bir kullanım sunar:
+  // Similar to componentDidMount and componentDidUpdate:
   useEffect(() =&gt; {
-    // tarayıcının başlık bölümünü değiştirmemizi sağlar
+    // Lets us change the document title from here
     document.title = `You clicked ${count} times`;
   });
 
@@ -144,9 +144,9 @@ function Example() {
   );
 }</code></pre></div>
 <ul>
-<li>useEffect component her render tamamlandıktan sonra çalışır. </li>
-<li>amacı render tamamlandıktan sonra yen etkileri uygulamaktır</li>
-<li>useEffect geriye bir function döndürürse o da component DOM’dan unmount olduğunda ve bir sonraki useEffect hesaplamadan önce çalıştırır</li>
+<li><code class="language-text">useEffect</code> runs after every completed render.</li>
+<li>Its purpose is to apply side effects after render.</li>
+<li>If <code class="language-text">useEffect</code> returns a function, React runs that function when the component unmounts from the DOM, and also before the next <code class="language-text">useEffect</code> runs.</li>
 </ul>
 <div class="gatsby-highlight" data-language="text"><pre class="language-text"><code class="language-text">function FriendStatusWithCounter(props) {
   const [count, setCount] = useState(0);
@@ -178,7 +178,7 @@ function Example() {
 }</code></pre></div>
 <ul>
 <li>
-<p>useEffect return unmount sırasında çalıştığını gösterene akış aşağıdadır.</p>
+<p>The sequence showing when the <code class="language-text">useEffect</code> return runs on unmount is below.</p>
 <div class="gatsby-highlight" data-language="text"><pre class="language-text"><code class="language-text">// Mount with { friend: { id: 100 } } props
 ChatAPI.subscribeToFriendStatus(100, handleStatusChange);     // Run first effect</code></pre></div>
 </li>
@@ -186,20 +186,20 @@ ChatAPI.subscribeToFriendStatus(100, handleStatusChange);     // Run first effec
 <p>// Update with { friend: { id: 200 } } props
 ChatAPI.unsubscribeFromFriendStatus(100, handleStatusChange); // Clean up previous effect
 ChatAPI.subscribeToFriendStatus(200, handleStatusChange);     // Run next effect</p>
-<div class="gatsby-highlight" data-language="text"><pre class="language-text"><code class="language-text">Her sefereinde component re render olmasını istemiyorsak 2. parametre veririz</code></pre></div>
+<div class="gatsby-highlight" data-language="text"><pre class="language-text"><code class="language-text">If we don&#39;t want the effect to run on every re-render, we pass a second parameter:</code></pre></div>
 <p>useEffect(() => {
 document.title = <code class="language-text">You clicked ${count} times</code>;
 }, [count]); // Only re-run the effect if count changes</p>
-<div class="gatsby-highlight" data-language="text"><pre class="language-text"><code class="language-text">* ``npm install eslint-plugin-react-hooks --save-dev`` ile hooklar yalnızca function component ve diğer hooklardan çağrıldığı denetlebilir
+<div class="gatsby-highlight" data-language="text"><pre class="language-text"><code class="language-text">* With ``npm install eslint-plugin-react-hooks --save-dev`` you can lint that hooks are only called from function components and other hooks.
 
-* useState yalnızca ilk renderda çalışır 
-* ağır hesaplar için lazy initial state aşağıdaki yapılabilir</code></pre></div>
+* `useState`&#39;s initializer only runs on the first render.
+* For heavy computations, use lazy initial state:</code></pre></div>
 <p>const [state, setState] = useState(() => {
 const initialState = someExpensiveComputation(props);
 return initialState;
 });</p>
 <div class="gatsby-highlight" data-language="text"><pre class="language-text"><code class="language-text">## useContext
-* iç içe componentlerden context verilerine erişimi sağlar</code></pre></div>
+* Lets nested components read values from a context.</code></pre></div>
 <p>const themes = {
 light: {
 foreground: “#000000”,
@@ -234,13 +234,14 @@ I am styled by theme context!
 );
 }</p>
 <div class="gatsby-highlight" data-language="text"><pre class="language-text"><code class="language-text">## useReducer
-* useState‘e bir alternatiftir
-* karmaşık bir state mantığı varsa useState&#39;e göre avantajlıdır
-imzası aşağıdaki gibidir
-``const [state, dispatch] = useReducer(reducer, initialArg, init);``
-* callback göndermeye gerek yoktur bunun yerine dispatch methodu döner zaten
+* An alternative to `useState`.
+* Preferable to `useState` when the state logic is complex.
 
-Temel bir örnek aşağıdaki gibidir.</code></pre></div>
+The signature is:
+``const [state, dispatch] = useReducer(reducer, initialArg, init);``
+* No need to send a callback — it returns a `dispatch` method instead.
+
+A basic example:</code></pre></div>
 <p>const initialState = {count: 0};</p>
 <p>function reducer(state, action) {
 switch (action.type) {
@@ -262,7 +263,7 @@ Count: {state.count}
 &#x3C;/>
 );
 }</p>
-<div class="gatsby-highlight" data-language="text"><pre class="language-text"><code class="language-text">* State başlangıç değerlerini hesaplamak ağırsa aşağıdaki gibi yapılabilir</code></pre></div>
+<div class="gatsby-highlight" data-language="text"><pre class="language-text"><code class="language-text">* If computing the initial state is expensive, you can do it like this:</code></pre></div>
 <p>function init(initialCount) {
 return {count: initialCount};
 }</p>
