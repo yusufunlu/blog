@@ -7,6 +7,11 @@ export const KNOWLEDGE = "# Yusuf Unlu: Experience Knowledge Base (for recruiter
 
 export const POSTS = [
   {
+    "title": "How I run four projects with Claude Code — a hub, four repos, three agents",
+    "date": "2026-12-04",
+    "spoiler": "Agent-agnostic AGENTS.md, a coordinator that doesn't know details, and the rule that stops LLMs from lying about progress"
+  },
+  {
     "title": "Adding an AI Chatbot to a Static Blog",
     "date": "2026-11-16",
     "spoiler": "Cloudflare Workers, Claude Haiku, and the auth model when there's no auth"
@@ -69,7 +74,7 @@ export const POSTS = [
   {
     "title": "React Hooks And Context",
     "date": "2021-05-06",
-    "spoiler": "Over the Redux and React Hooks"
+    "spoiler": "Over Redux and React Hooks"
   },
   {
     "title": "From gravity to Javascript how technology works",
@@ -84,12 +89,12 @@ export const POSTS = [
   {
     "title": "Linux Subsystem in Windows",
     "date": "2020-08-27",
-    "spoiler": "Kurduğum uygulamalar ve Windows Mount"
+    "spoiler": "Apps I installed and the Windows mount"
   },
   {
-    "title": "Jhipster ile Spring best practice şablon proje",
+    "title": "JHipster — a Spring best-practice project template",
     "date": "2020-08-27",
-    "spoiler": "Spring Cloud ve Microservice proje"
+    "spoiler": "Spring Cloud and microservice project"
   },
   {
     "title": "What is Hadoop?",
@@ -97,14 +102,14 @@ export const POSTS = [
     "spoiler": "Core and optional components of Hadoop and their functions"
   },
   {
-    "title": "Neo4J Graph Db nedir ve Spring ile örnek",
+    "title": "What is Neo4J Graph DB, with a Spring example",
     "date": "2020-06-15",
-    "spoiler": "Neo4J Graph Db nedir ve Spring ile örnek"
+    "spoiler": "What is Neo4J Graph DB, with a Spring example"
   },
   {
     "title": "Spring Security Architecture",
     "date": "2020-04-25",
-    "spoiler": "Authentication and Authorization(Access Control)"
+    "spoiler": "Authentication and Authorization (Access Control)"
   },
   {
     "title": "Spring Framework Fundamentals",
