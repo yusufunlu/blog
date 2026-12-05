@@ -103,11 +103,8 @@ This flows everywhere. The status board uses `Working`, `Live`, `Done`, `Active`
 
 ## What's coming next
 
-The career project is where this gets interesting. Two new subagents are planned:
+The career project is where this gets interesting. A planned **`career`** subagent will own the full loop end to end: searching LinkedIn and a curated list of boards (ATS public APIs for Greenhouse, Ashby, Lever; a few crypto-specific sites that need a logged-in browser), scoring each listing against my criteria, opening the apply link in Chrome, filling the form from the profile, reading email verification codes from Gmail when needed, and either submitting or filing the blocker in a "not-completed" folder with a reason.
 
-- **job-finder** — searches LinkedIn and a curated list of boards (ATS public APIs for Greenhouse, Ashby, Lever; a few crypto-specific sites that need a logged-in browser), scores each listing against my criteria, and drops qualifying jobs into a queue folder as Markdown with a YAML header (salary, tech, apply link, resume variant).
-- **job-applier** — picks jobs from that queue, opens the apply link in Chrome, fills the form from the profile, reads verification codes from Gmail when needed, and either submits or files the blocker in a "not-completed" folder with the reason.
-
-Two agents, one filesystem queue between them, no shared memory other than the files they both read. That's the pattern I want to prove out, because it's also what a lot of production LLM systems look like under the hood — a graph of small, well-scoped agents passing structured artifacts around, with the human in the loop only where it matters: CAPTCHAs, new accounts, approvals.
+The scaffolding is files, not shared memory — a queue of Markdown entries with YAML headers (salary, tech, apply link, resume variant), a submitted folder, a not-completed folder, an excluded list. The agent can be interrupted and resumed, every decision is auditable, and the human stays in the loop only where it matters: CAPTCHAs, new accounts, approvals. That's the pattern I want to prove out, because it's also what a lot of production LLM systems look like under the hood — small, well-scoped agents passing structured artifacts around, with a human in the loop only at the edges.
 
 The hub pattern isn't ambitious on its own. It's a few files and a sync script. What it buys is the ability to run several projects in parallel without any of them drifting out of sync — and the discipline to keep the LLM honest about what's real.
