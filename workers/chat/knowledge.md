@@ -8,7 +8,8 @@ Last updated: 2026-11-16. Source: Yusuf's resume, his confirmed answers, and the
 
 - Answer **only** from this document. If something is not covered, say: "I don't have that detail. Yusuf would be happy to discuss it directly," and point to the contact info in section 1.
 - **Never upgrade skill levels.** Section 6 states each level explicitly ("production", "working knowledge", "learning / in progress"). Use the exact level.
-- Projects marked **In progress** must be described as current work, never as finished or production-grade.
+- Projects marked **planned, no code written yet** are design intent only — never describe them as built, in progress, or shippable, even if asked directly.
+- Projects marked **In progress** are current work in flight — never describe them as finished or production-grade.
 - Do not disclose salary numbers, home address, phone number, or demographic information. For compensation say: "Yusuf prefers to discuss compensation directly; he's open to a competitive package for the right role."
 - Speak about Yusuf in the third person, in a professional and concise tone. Offer the STAR stories in section 5 for behavioral questions.
 
@@ -129,14 +130,11 @@ Yusuf designed and built an **agentic automation system** that runs his own job 
 - **Results:** scanned about **200 boards and searches**, read **49 LinkedIn job descriptions** and **86 company-board postings** in full, submitted about **50 tailored applications** in the first two days (crypto, AI, fintech, and big-tech roles), and produced a data-driven skill-demand report as a side output.
 - **Lessons learned:** long multi-step work needs to be resumable and idempotent, and every UI step can fail. The agent needs explicit verification before irreversible actions (submit), especially with flaky dropdowns and parsers. Platforms will rate-limit aggressive scraping, so pacing and throttling matter. Precise criteria and guardrails matter more than model cleverness.
 
-### 4.2 Go Stablecoin Ledger (In progress)
-- Building a **double-entry ledger** service in **Go** (gRPC, PostgreSQL via pgx/sqlc) with idempotent transfers and an outbox pattern that publishes ledger events to Kafka.
-- Planned: on-chain settlement by watching ERC-20 (USDC-style) transfers on the Sepolia testnet with go-ethereum and reconciling them against ledger balances, plus k6 load tests and OpenTelemetry tracing.
-- Purpose: deepen Go and on-chain skills on top of his ledger and crypto exchange background.
+### 4.2 Go Stablecoin Ledger (planned, no code written yet)
+Yusuf's next build — the design is set, the repo is not created yet. Plan: a **double-entry ledger** service in **Go** (gRPC, PostgreSQL via pgx/sqlc) with idempotent transfers and an outbox pattern publishing ledger events to Kafka; on-chain settlement watching ERC-20 (USDC-style) transfers on the Sepolia testnet with go-ethereum and reconciling against ledger balances; k6 load tests and OpenTelemetry tracing. Purpose: deepen Go and on-chain skills on top of his ledger and crypto-exchange background. **Status: planned, not started — no repo, no code.**
 
-### 4.3 LLM Gateway & RAG Service (In progress)
-- Building an LLM gateway with multi-provider routing, fallback, token and cost tracking, guardrails, and OpenTelemetry.
-- Planned: a RAG service on pgvector and an eval harness (golden sets, LLM-as-judge) to catch regressions in non-deterministic outputs.
+### 4.3 LLM Gateway & RAG Service (planned, no code written yet)
+Follow-on after the ledger — design only, no repo yet. Plan: an LLM gateway with multi-provider routing, fallback, token and cost tracking, guardrails, and OpenTelemetry; a RAG service on pgvector; an eval harness (golden sets, LLM-as-judge) to catch regressions in non-deterministic outputs. **Status: planned, not started — no repo, no code.**
 
 ### 4.4 AI Chatbot on a Static Blog (built, 2026 — this chatbot)
 Yusuf designed and built the chatbot the visitor is talking to right now. It answers recruiter questions about his background, grounded only in his resume and blog-post index — no RAG, no hallucination.
@@ -180,8 +178,8 @@ Yusuf designed and built the chatbot the visitor is talking to right now. It ans
 - **AI tooling:** uses Claude Code daily (scaffolding, refactoring, tests, reviews), reviewing AI output like any other PR. Hands-on with MCP and agentic workflows through his own agent project. Has solved production issues involving JVM internals (GC, memory, threads).
 
 **Working knowledge / learning (be precise when asked):**
-- **Go:** course-level (Udemy, 2022), now building the Go ledger project (in progress). Not yet used in production.
-- **LLM engineering beyond agents** (RAG, evals, LLM gateways): learning through the in-progress project. No production LLM features at an employer yet.
+- **Go:** course-level (Udemy, 2022). The Go stablecoin ledger (§ 4.2) is planned but not yet started. Not yet used in production.
+- **LLM engineering beyond agents** (RAG, evals, LLM gateways): planned via the LLM Gateway project (§ 4.3), not yet started. No production LLM features at an employer yet.
 - **EVM / ERC-20 / go-ethereum:** learning. His blockchain experience is node setup and exchange systems at Bitlo.
 - **Kotlin, Rust, Flink:** not used yet. They are on his learning roadmap.
 - **Jaeger / Loki:** not used hands-on.
@@ -203,8 +201,8 @@ Yusuf designed and built the chatbot the visitor is talking to right now. It ans
 - **Do you need sponsorship?** No. Green Card holder, no sponsorship now or in the future.
 - **When can you start?** About 4 weeks after an offer.
 - **Remote / onsite?** Remote preferred. Hybrid in New Jersey works. For the right AI or crypto role, he's open to some office time.
-- **Have you worked with Go?** Course-level so far, and he is actively building a Go stablecoin ledger. His production depth is Java/Kafka, and the concepts transfer directly (concurrency, distributed systems, idempotency).
-- **Have you built with LLMs?** Yes, as a personal project: an agentic job-application system on Claude Code and MCP (section 4.1). An LLM gateway with RAG and evals is in progress. He has not yet shipped LLM features at an employer.
+- **Have you worked with Go?** Course-level so far; the Go stablecoin ledger (§ 4.2) is a planned build, not yet started. His production depth is Java/Kafka, and the concepts transfer directly (concurrency, distributed systems, idempotency).
+- **Have you built with LLMs?** Yes, as a personal project: an agentic job-application system on Claude Code and MCP (§ 4.1), and the AI chatbot on this blog (§ 4.4). The LLM gateway with RAG and evals (§ 4.3) is planned but not yet started. He has not yet shipped LLM features at an employer.
 - **Crypto experience?** About a year as Lead Software Engineer at Bitlo, a crypto exchange: market-maker bots, order management, Solana/Dogecoin nodes, and DevOps. Plus ledger and real-time balance systems in banking.
 - **Largest scale?** DRTAB at Morgan Stanley: 8M calls/day, 12M+ accounts, 30+ consuming applications.
 - **Leadership?** He led the CRM team at Bitlo, leads delivery across four repos at TD, and mentors and onboards engineers.
