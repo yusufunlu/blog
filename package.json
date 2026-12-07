@@ -60,7 +60,7 @@
   },
   "husky": {
     "hooks": {
-      "pre-commit": "lint-staged"
+      "pre-commit": "node scripts/check-knowledge-sync.js && lint-staged"
     }
   },
   "lint-staged": {
