@@ -41,7 +41,8 @@ npm run deploy                        # build --prefix-paths + publish to gh-pag
 
 # chatbot
 node workers/chat/scripts/build-context.js   # regenerate context after editing knowledge.md or posts
-cd workers/chat && npx wrangler deploy       # ⚠️ public
+npm run eval                                 # regression harness; needs ANTHROPIC_API_KEY exported
+cd workers/chat && npx wrangler deploy       # ⚠️ public — run eval first
 ```
 
 ## Rules

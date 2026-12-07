@@ -50,6 +50,7 @@
   "license": "MIT",
   "scripts": {
     "bootstrap": "npm install --ignore-scripts && npm rebuild sharp pngquant-bin",
+    "eval": "node workers/chat/evals/run.mjs",
     "dev": "NODE_OPTIONS=--openssl-legacy-provider gatsby develop",
     "lint": "./node_modules/.bin/eslint --ext .js,.jsx --ignore-pattern public .",
     "format": "prettier --write '{gatsby-*.js,src/**/*.{js,jsx,json,css}}'",
