@@ -37,7 +37,7 @@ cd workers/chat && npx wrangler deploy        # ⚠️ public
 ## Rules
 1. **Deploys are public.** `npm run deploy` and `wrangler deploy` need Yusuf's explicit OK.
 2. **Never commit secrets:** the Anthropic key lives only as a Worker secret (`wrangler secret put`). `.env.production` holds `GATSBY_CHAT_API_URL` and must stay git-ignored.
-3. **Chatbot context must be truthful:** `workers/chat/knowledge.md` and any blog post describe only real experience, and in-progress projects are labeled as in progress. The canonical knowledge base lives in the private `career/export/yusuf_unlu_experience_knowledge.md`; edits here should be synced back there so career stays source of truth (this repo is public, career is not).
+3. **Chatbot context must be truthful:** `workers/chat/knowledge.md` and any blog post describe only real experience, and in-progress projects are labeled as in progress. The canonical knowledge base lives in the private `career/knowledge.md`; edits here should be synced back there so career stays source of truth (this repo is public, career is not).
 4. After editing posts or `workers/chat/knowledge.md`, regenerate `context.js` (`node workers/chat/scripts/build-context.js`) before deploying the Worker.
 5. Keep SSR-safe code in components (no `window` during render; restore browser state in `useEffect`).
 

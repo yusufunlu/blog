@@ -1,4 +1,4 @@
-# Yusuf Unlu: Experience Knowledge Base (for recruiter Q&A chatbot)
+# Yusuf Unlu: Experience Knowledge Base
 
 Last updated: 2026-11-16. Source: Yusuf's resume, his confirmed answers, and the work he did while building his AI job-search agent.
 
