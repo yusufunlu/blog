@@ -49,13 +49,14 @@
   "homepage": "https://yusufunlu.github.io/blog/",
   "license": "MIT",
   "scripts": {
-    "dev": "gatsby develop",
+    "bootstrap": "npm install --ignore-scripts && npm rebuild sharp pngquant-bin",
+    "dev": "NODE_OPTIONS=--openssl-legacy-provider gatsby develop",
     "lint": "./node_modules/.bin/eslint --ext .js,.jsx --ignore-pattern public .",
     "format": "prettier --write '{gatsby-*.js,src/**/*.{js,jsx,json,css}}'",
-    "develop": "gatsby develop",
+    "develop": "NODE_OPTIONS=--openssl-legacy-provider gatsby develop",
     "start": "npm run develop",
-    "build": "gatsby build",
-    "deploy": "gatsby build --prefix-paths && gh-pages -d public",
+    "build": "NODE_OPTIONS=--openssl-legacy-provider gatsby build",
+    "deploy": "NODE_OPTIONS=--openssl-legacy-provider gatsby build --prefix-paths && gh-pages -d public",
     "dry": "yarn build && cp now.json public/ && cd public && now"
   },
   "husky": {

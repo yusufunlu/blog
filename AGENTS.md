@@ -25,13 +25,23 @@ Anthropic API (Claude Haiku)
 
 ## Commands
 ```bash
-npm install && npm run dev            # local site at http://localhost:8000
+# First time on a machine (Apple Silicon-safe install):
+npm run bootstrap                     # == npm install --ignore-scripts && npm rebuild sharp pngquant-bin
+# (mozjpeg's native build is broken on macOS arm64; --ignore-scripts skips it.
+#  sharp + pngquant-bin are the imagemin bins Gatsby actually needs, so we
+#  rebuild them explicitly. Also requires: brew install jpeg-turbo nasm.)
+
+npm run dev                           # local site at http://localhost:8000
 npm run lint && npm run format
 npm run build                         # production build
 npm run deploy                        # build --prefix-paths + publish to gh-pages  ⚠️ public
+
+# All Gatsby scripts above set NODE_OPTIONS=--openssl-legacy-provider for
+# compatibility with Node 17+; it's baked into package.json, not a manual env.
+
 # chatbot
-node workers/chat/scripts/build-context.js   # regenerate context after editing posts/resume
-cd workers/chat && npx wrangler deploy        # ⚠️ public
+node workers/chat/scripts/build-context.js   # regenerate context after editing knowledge.md or posts
+cd workers/chat && npx wrangler deploy       # ⚠️ public
 ```
 
 ## Rules
